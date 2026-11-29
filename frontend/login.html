@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in | CampusEquip</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <style>
+    .auth { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
+
+    /* Left brand panel */
+    .hero { background: var(--primary); color: #fff; padding: 40px 48px; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+    .hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; background: #ffffff12; }
+    .hero::before { width: 340px; height: 340px; right: -110px; top: -90px; }
+    .hero::after { width: 260px; height: 260px; left: -90px; bottom: -80px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; letter-spacing: -.4px; position: relative; z-index: 1; }
+    .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: #fff; color: var(--primary); font-size: 20px; }
+    .brand small { display: block; font-size: 10px; font-weight: 600; letter-spacing: 1.3px; margin-top: 2px; opacity: .75; }
+    .hero-body { margin: auto 0; position: relative; z-index: 1; max-width: 420px; }
+    .hero h2 { font-size: 32px; line-height: 1.15; letter-spacing: -1.1px; margin: 0 0 14px; }
+    .hero p { margin: 0 0 28px; font-size: 14px; line-height: 1.6; opacity: .82; }
+    .points { display: grid; gap: 12px; }
+    .point { display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 600; }
+    .point span { width: 32px; height: 32px; border-radius: 10px; background: #ffffff22; display: grid; place-items: center; font-size: 15px; flex: 0 0 auto; }
+    .hero-foot { position: relative; z-index: 1; font-size: 11px; opacity: .65; }
+
+    /* Right form panel */
+    .form-side { display: grid; place-items: center; padding: 32px 24px; }
+    .card { width: 100%; max-width: 400px; }
+    h1 { margin: 6px 0 6px; font-size: 27px; letter-spacing: -.9px; }
+    .sub { color: var(--muted); font-size: 13px; margin: 0 0 26px; line-height: 1.5; }
+
+    .field { margin-bottom: 15px; }
+    .field label { display: block; font-size: 11px; font-weight: 750; color: #62667a; margin-bottom: 6px; }
+    .input-wrap { position: relative; }
+    .row { display: flex; justify-content: space-between; align-items: center; margin: 2px 0 20px; font-size: 12px; }
+    .check { display: flex; align-items: center; gap: 8px; color: #55596b; cursor: pointer; }
+    .check input { accent-color: var(--primary); width: 15px; height: 15px; margin: 0; }
+    .btn { width: 100%; border: 0; border-radius: 10px; padding: 13px 16px; font-size: 13px; font-weight: 750; transition: .15s; }
+    .btn-primary:disabled { opacity: .7; cursor: wait; transform: none; }
+
+    .switch { text-align: center; font-size: 12px; color: var(--muted); margin-top: 22px; }
+    .notice { background: #fff8e9; color: #946116; padding: 11px 13px; border-radius: 9px; font-size: 11px; margin-top: 22px; line-height: 1.6; }
+    .notice code { background: #00000008; padding: 1px 5px; border-radius: 4px; font-size: 10.5px; }
+
+    @media (max-width: 860px) {
+      .auth { grid-template-columns: 1fr; }
+      .hero { padding: 22px 24px; }
+      .hero-body, .hero-foot { display: none; }
+      .form-side { padding: 28px 20px 40px; align-items: start; }
+    }
+  </style>
+</head>
+<body>
+<div class="auth">
+  <section class="hero">
+    <div class="brand"><div class="brand-mark">⌂</div><div>CampusEquip<small>RESOURCE MANAGEMENT</small></div></div>
+    <div class="hero-body">
+      <h2>Borrow campus equipment, without the paperwork.</h2>
+      <p>Browse available equipment, submit a borrowing request, and track its status in one place.</p>
+      <div class="points">
+        <div class="point"><span>▣</span> Browse real-time equipment availability</div>
+        <div class="point"><span>⇄</span> Submit and track borrowing requests</div>
+        <div class="point"><span>✓</span> Get approval from the administrator</div>
+      </div>
+    </div>
+    <div class="hero-foot">© 2026 CampusEquip · Campus resource portal</div>
+  </section>
+
+  <section class="form-side">
+    <div class="card">
+      <div class="eyebrow">Welcome back</div>
+      <h1>Sign in to your account</h1>
+      <p class="sub">Enter your campus email and password to continue.</p>
+
+      <div class="alert" id="alert" role="alert"></div>
+
+      <form id="login-form" novalidate>
+        <div class="field" id="field-email">
+          <label for="email">Email</label>
+          <div class="input-wrap"><input id="email" type="email" placeholder="name@university.ac.id" autocomplete="email" /></div>
+          <div class="error" id="err-email"></div>
+        </div>
+        <div class="field" id="field-password">
+          <label for="password">Password</label>
+          <div class="input-wrap has-toggle">
+            <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password" />
+            <button type="button" class="toggle-pw" id="toggle-pw" aria-label="Show password">Show</button>
+          </div>
+          <div class="error" id="err-password"></div>
+        </div>
+        <div class="row">
+          <label class="check"><input type="checkbox" id="remember" /> Remember me</label>
+          <a href="#" id="forgot">Forgot password?</a>
+        </div>
+        <button class="btn btn-primary" id="submit" type="submit">Sign in</button>
+      </form>
+
+      <div class="switch">Don’t have an account? <a href="register.html">Create account</a></div>
+
+      <div class="notice">
+        <strong>Development accounts</strong><br />
+        Student: <code>john@university.ac.id</code><br />
+        Admin: <code>admin@university.ac.id</code><br />
+        Password: <code>password123</code>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="assets/js/api.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Equipment | Borrowing Management</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <style>
+    .app { min-height: 100vh; display: grid; grid-template-columns: 248px 1fr; }
+    aside { background: #fff; border-right: 1px solid var(--border); padding: 25px 17px; display: flex; flex-direction: column; }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 10px 30px; font-weight: 800; letter-spacing: -.4px; }
+    .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; color: white; background: var(--primary); font-size: 20px; }
+    .brand small { display: block; color: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: 1.3px; margin-top: 2px; }
+    .nav-label { color: #a1a4b2; font-size: 10px; font-weight: 800; letter-spacing: 1.4px; padding: 12px 12px 8px; }
+    .nav-btn { border: 0; background: transparent; color: #777b8e; width: 100%; text-align: left; padding: 12px 13px; border-radius: 10px; margin: 3px 0; display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 650; }
+    .nav-btn:hover, .nav-btn.active { color: var(--primary); background: var(--primary-light); }
+    .nav-icon { width: 18px; text-align: center; font-size: 16px; }
+    .sidebar-bottom { margin-top: auto; border-top: 1px solid var(--border); padding: 18px 8px 0; }
+    .user-mini { display: flex; align-items: center; gap: 10px; }
+    .avatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #e9e7ff; color: var(--primary); font-weight: 800; font-size: 12px; }
+    .user-mini strong { display: block; font-size: 12px; }
+    .user-mini small { color: var(--muted); font-size: 11px; }
+    main { min-width: 0; padding: 27px 34px 45px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin-bottom: 28px; }
+    h1 { margin: 5px 0 0; font-size: 25px; letter-spacing: -.8px; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .role-switch { border: 1px solid var(--border); background: white; padding: 8px 12px; border-radius: 9px; color: #55596b; font-size: 12px; }
+    .btn { border: 0; border-radius: 9px; padding: 10px 14px; font-size: 12px; font-weight: 750; transition: .15s; }
+    .btn-light { background: #f1f1f6; color: #55596b; }
+    .btn-danger { background: var(--red-bg); color: var(--red); }
+    .btn-success { background: var(--green-bg); color: var(--green); }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; margin-bottom: 23px; }
+    .stat, .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); }
+    .stat { padding: 18px 19px; }
+    .stat-top { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; font-weight: 650; }
+    .stat-icon { width: 30px; height: 30px; display: grid; place-items: center; background: var(--primary-light); color: var(--primary); border-radius: 9px; font-size: 15px; }
+    .stat h2 { font-size: 27px; margin: 13px 0 3px; letter-spacing: -1px; }
+    .stat p { color: var(--muted); font-size: 10px; margin: 0; }
+    .content-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, .9fr); gap: 18px; align-items: start; }
+    .panel { padding: 20px; min-width: 0; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 17px; }
+    .panel-head h3 { margin: 0; font-size: 14px; }
+    .panel-head p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+    .search { width: 190px; max-width: 45%; border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; outline: none; font-size: 11px; }
+    .search:focus, input:focus, select:focus, textarea:focus { border-color: #aaa3f6; box-shadow: 0 0 0 3px #5548d918; outline: none; }
+    .equipment-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .equipment-card { border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .equipment-visual { height: 90px; border-radius: 9px; background: linear-gradient(135deg, #f0efff, #f8f7ff); display: grid; place-items: center; font-size: 35px; margin-bottom: 12px; }
+    .equipment-card h4 { font-size: 13px; margin: 0 0 4px; }
+    .equipment-card .category { color: var(--muted); font-size: 10px; }
+    .card-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 13px; }
+    .stock { color: var(--green); font-size: 10px; font-weight: 750; }
+    .stock.low { color: var(--orange); }
+    .card-foot .btn { padding: 7px 10px; font-size: 10px; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; white-space: nowrap; }
+    th { color: #999cad; font-size: 9px; letter-spacing: .9px; text-align: left; padding: 11px 9px; border-bottom: 1px solid var(--border); }
+    td { padding: 13px 9px; border-bottom: 1px solid #f0f0f4; font-size: 11px; }
+    tr:last-child td { border-bottom: 0; }
+    .person { display: flex; align-items: center; gap: 8px; }
+    .person .avatar { width: 27px; height: 27px; font-size: 9px; }
+    .person strong { font-size: 11px; }
+    .badge { display: inline-block; border-radius: 20px; padding: 5px 8px; font-size: 9px; font-weight: 800; text-transform: capitalize; }
+    .badge.pending { color: var(--orange); background: var(--orange-bg); }
+    .badge.approved, .badge.returned { color: var(--green); background: var(--green-bg); }
+    .badge.rejected { color: var(--red); background: var(--red-bg); }
+    .activity { display: flex; gap: 11px; padding: 12px 0; border-bottom: 1px solid #f0f0f4; }
+    .activity:last-child { border: 0; }
+    .activity-icon { width: 31px; height: 31px; flex: 0 0 auto; border-radius: 9px; background: var(--primary-light); display: grid; place-items: center; }
+    .activity strong { font-size: 11px; display: block; }
+    .activity small { color: var(--muted); font-size: 10px; display: block; margin-top: 3px; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 15px; }
+    .toolbar h2 { font-size: 17px; margin: 0; }
+    .empty { text-align: center; padding: 30px; color: var(--muted); font-size: 12px; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 10; background: #17172788; padding: 20px; align-items: center; justify-content: center; }
+    .modal-backdrop.show { display: flex; }
+    .modal { width: 100%; max-width: 440px; background: white; border-radius: 16px; padding: 23px; box-shadow: 0 20px 60px #0003; max-height: 90vh; overflow-y: auto; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .modal-head h3 { margin: 0; font-size: 17px; }
+    .close { border: 0; background: #f1f1f6; width: 29px; height: 29px; border-radius: 8px; font-size: 17px; }
+    .field { margin-bottom: 13px; }
+    .field label { display: block; font-size: 10px; font-weight: 750; color: #62667a; margin-bottom: 6px; }
+    .field input, .field select, .field textarea { width: 100%; padding: 10px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 12px; background: white; }
+    .field textarea { resize: vertical; min-height: 65px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+    .notice { background: #fff8e9; color: #946116; padding: 11px 13px; border-radius: 9px; font-size: 10px; margin-top: 15px; line-height: 1.5; }
+    .toast { position: fixed; right: 22px; bottom: 22px; z-index: 20; background: #25263a; color: white; border-radius: 10px; padding: 12px 16px; font-size: 12px; box-shadow: var(--shadow); opacity: 0; transform: translateY(8px); transition: .2s; pointer-events: none; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 1000px) { .stats { grid-template-columns: repeat(2, 1fr); } .content-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 680px) { .app { grid-template-columns: 1fr; } aside { padding: 12px; border-right: 0; border-bottom: 1px solid var(--border); } .brand { padding: 0 7px 12px; } .nav-label, .sidebar-bottom { display: none; } nav { display: flex; overflow-x: auto; gap: 5px; } .nav-btn { width: auto; white-space: nowrap; padding: 9px 11px; } main { padding: 21px 14px; } .topbar { align-items: flex-start; } h1 { font-size: 21px; } .top-actions { flex-direction: column; align-items: flex-end; } .stats { gap: 9px; } .stat { padding: 14px; } .equipment-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 390px) { .equipment-grid { grid-template-columns: 1fr; } .stat h2 { font-size: 22px; } }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="brand-mark">⌂</div><div>CampusEquip<small>RESOURCE MANAGEMENT</small></div></div>
+    <div class="nav-label">WORKSPACE</div>
+    <nav id="navigation">
+      <button class="nav-btn active" data-page="dashboard"><span class="nav-icon">▦</span> Dashboard</button>
+      <button class="nav-btn" data-page="equipment"><span class="nav-icon">▣</span> Equipment</button>
+      <button class="nav-btn" data-page="borrowings"><span class="nav-icon">⇄</span> Borrowings</button>
+      <button class="nav-btn admin-only" data-page="categories"><span class="nav-icon">▤</span> Categories</button>
+      <button class="nav-btn admin-only" data-page="users"><span class="nav-icon">♙</span> Users</button>
+    </nav>
+    <div class="sidebar-bottom"><div class="user-mini"><div class="avatar" id="sidebar-avatar">JD</div><div><strong id="sidebar-name">John Doe</strong><small id="sidebar-role">Student account</small></div></div></div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div><div class="eyebrow">Campus resource portal</div><h1 id="page-title">Dashboard</h1></div>
+      <div class="top-actions">
+        <select class="role-switch" id="role-switch" aria-label="Preview role"><option value="student">View as Student</option><option value="admin">View as Administrator</option></select>
+        <button class="btn btn-primary" id="header-action" onclick="openBorrowModal()">＋ Borrow equipment</button>
+      </div>
+    </header>
+
+    <section class="section active" id="page-dashboard">
+      <div class="stats">
+        <div class="stat"><div class="stat-top">Total equipment <span class="stat-icon">▣</span></div><h2 id="stat-total">25</h2><p>Registered equipment units</p></div>
+        <div class="stat"><div class="stat-top">Available units <span class="stat-icon">✓</span></div><h2 id="stat-available">18</h2><p>Ready to be borrowed</p></div>
+        <div class="stat"><div class="stat-top">Active borrowings <span class="stat-icon">⇄</span></div><h2 id="stat-active">7</h2><p>Currently being processed or borrowed</p></div>
+        <div class="stat"><div class="stat-top">Pending requests <span class="stat-icon">◷</span></div><h2 id="stat-pending">3</h2><p>Waiting for administrator review</p></div>
+      </div>
+      <div class="content-grid">
+        <div class="panel"><div class="panel-head"><div><h3>Available equipment</h3><p>Browse resources available on campus</p></div><button class="btn btn-light" onclick="navigate('equipment')">View all</button></div><div class="equipment-grid" id="dashboard-equipment"></div></div>
+        <div class="panel"><div class="panel-head"><div><h3>Recent activity</h3><p>Latest borrowing updates</p></div></div><div id="activity-list"></div></div>
+      </div>
+      <div class="panel" style="margin-top:18px"><div class="panel-head"><div><h3>Recent borrowing requests</h3><p>Overview of the latest transactions</p></div><button class="btn btn-light" onclick="navigate('borrowings')">See requests</button></div><div class="table-wrap"><table><thead><tr><th>STUDENT</th><th>EQUIPMENT</th><th>DATE</th><th>STATUS</th></tr></thead><tbody id="dashboard-borrowings"></tbody></table></div></div>
+    </section>
+
+    <section class="section" id="page-equipment">
+      <div class="toolbar"><h2>Equipment inventory</h2><button class="btn btn-primary admin-only" onclick="openEquipmentModal()">＋ Add equipment</button></div>
+      <div class="panel"><div class="panel-head"><div><h3>All equipment</h3><p>Search and manage campus resources</p></div><input class="search" id="equipment-search" placeholder="Search equipment..." oninput="renderEquipment()"></div><div class="equipment-grid" id="equipment-list"></div></div>
+    </section>
+
+    <section class="section" id="page-borrowings">
+      <div class="toolbar"><h2 id="borrowing-heading">My borrowings</h2><button class="btn btn-primary" onclick="openBorrowModal()">＋ New request</button></div>
+      <div class="panel"><div class="panel-head"><div><h3>Borrowing records</h3><p>Track request status and return dates</p></div></div><div class="table-wrap"><table><thead><tr><th>REQUEST ID</th><th>STUDENT</th><th>EQUIPMENT</th><th>QUANTITY</th><th>RETURN DATE</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="borrowing-list"></tbody></table></div></div>
+    </section>
+
+    <section class="section" id="page-categories">
+      <div class="toolbar"><h2>Equipment categories</h2><button class="btn btn-primary" onclick="openCategoryModal()">＋ Add category</button></div>
+      <div class="panel"><div class="panel-head"><div><h3>All categories</h3><p>Organize equipment by type</p></div></div><div class="table-wrap"><table><thead><tr><th>ID</th><th>CATEGORY NAME</th><th>DESCRIPTION</th><th>ACTION</th></tr></thead><tbody id="category-list"></tbody></table></div></div>
+    </section>
+
+    <section class="section" id="page-users">
+      <div class="toolbar"><h2>User management</h2><button class="btn btn-primary" onclick="openUserModal()">＋ Add user</button></div>
+      <div class="panel"><div class="panel-head"><div><h3>Registered users</h3><p>Manage student and administrator accounts</p></div></div><div class="table-wrap"><table><thead><tr><th>USER</th><th>EMAIL</th><th>ROLE</th><th>ACTION</th></tr></thead><tbody id="user-list"></tbody></table></div></div>
+    </section>
+    <div class="notice">Prototype notice: this page uses sample data in your browser for demonstration. It is not connected to a Flask backend yet, and changes are not shared between users.</div>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-head"><h3 id="modal-title">New request</h3><button class="close" onclick="closeModal()">×</button></div><div id="modal-content"></div><div class="modal-actions"><button class="btn btn-light" onclick="closeModal()">Cancel</button><button class="btn btn-primary" id="modal-submit">Submit</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+  // Sample in-memory data. Replace these arrays with Flask API calls when the backend is ready.
+  let users = [
+    {id:1,name:'John Doe',email:'john@university.ac.id',role:'student'},
+    {id:2,name:'Sarah Wilson',email:'sarah@university.ac.id',role:'student'},
+    {id:3,name:'Admin Campus',email:'admin@university.ac.id',role:'admin'}
+  ];
+  let categories = [
+    {id:1,name:'Electronics',description:'Electronic and presentation equipment'},
+    {id:2,name:'Photography',description:'Cameras and photography accessories'},
+    {id:3,name:'Computing',description:'Laptops and computer peripherals'}
+  ];
+  let equipment = [
+    {id:1,name:'Epson Projector',categoryId:1,description:'Portable LCD projector for classrooms.',quantity:5,available:3,icon:'📽️'},
+    {id:2,name:'Canon EOS Camera',categoryId:2,description:'DSLR camera for documentation and events.',quantity:4,available:2,icon:'📷'},
+    {id:3,name:'Dell Latitude Laptop',categoryId:3,description:'Laptop for academic and presentation needs.',quantity:8,available:6,icon:'💻'},
+    {id:4,name:'Wireless Microphone',categoryId:1,description:'Wireless microphone set for events.',quantity:8,available:7,icon:'🎙️'}
+  ];
+  let borrowings = [
+    {id:1001,userId:1,equipmentId:1,quantity:1,borrowDate:'2026-11-14',returnDate:'2026-11-18',status:'pending'},
+    {id:1002,userId:2,equipmentId:2,quantity:1,borrowDate:'2026-11-12',returnDate:'2026-11-16',status:'approved'},
+    {id:1003,userId:1,equipmentId:3,quantity:1,borrowDate:'2026-11-10',returnDate:'2026-11-13',status:'returned'}
+  ];
+  let currentRole = 'student';
+  const currentUserId = 1;
+  let currentPage = 'dashboard';
+  const $ = id => document.getElementById(id);
+  const getUser = id => users.find(x => x.id === Number(id));
+  const getEquipment = id => equipment.find(x => x.id === Number(id));
+  const getCategory = id => categories.find(x => x.id === Number(id));
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const badge = status => `<span class="badge ${status}">${status}</span>`;
+  const initials = name => name.split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
+  function toast(message) { const el=$('toast'); el.textContent=message; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2400); }
+  function navigate(page) {
+    currentPage=page;
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    $('page-'+page).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+    $('page-title').textContent=({dashboard:'Dashboard',equipment:'Equipment',borrowings:'Borrowings',categories:'Categories',users:'Users'})[page];
+    renderAll();
+  }
+  $('navigation').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b)navigate(b.dataset.page)});
+  $('role-switch').addEventListener('change',e=>{
+    currentRole=e.target.value;
+    document.querySelectorAll('.admin-only').forEach(el=>el.style.display=currentRole==='admin'?'':'none');
+    $('sidebar-name').textContent=currentRole==='admin'?'Admin Campus':'John Doe';
+    $('sidebar-role').textContent=currentRole==='admin'?'Administrator account':'Student account';
+    $('sidebar-avatar').textContent=currentRole==='admin'?'AC':'JD';
+    $('header-action').textContent=currentRole==='admin'?'＋ Add equipment':'＋ Borrow equipment';
+    $('header-action').onclick=currentRole==='admin'?openEquipmentModal:openBorrowModal;
+    navigate('dashboard');
+  });
+  function renderStats(){
+    $('stat-total').textContent=equipment.reduce((s,x)=>s+x.quantity,0);
+    $('stat-available').textContent=equipment.reduce((s,x)=>s+x.available,0);
+    $('stat-active').textContent=borrowings.filter(x=>x.status==='approved'||x.status==='pending').length;
+    $('stat-pending').textContent=borrowings.filter(x=>x.status==='pending').length;
+  }
+  function equipmentCard(item){
+    const cat=getCategory(item.categoryId);
+    return `<article class="equipment-card"><div class="equipment-visual">${item.icon||'📦'}</div><h4>${esc(item.name)}</h4><div class="category">${esc(cat?.name||'Uncategorized')}</div><div class="card-foot"><span class="stock ${item.available<=1?'low':''}">${item.available} available</span>${currentRole==='student'?`<button class="btn btn-primary" onclick="openBorrowModal(${item.id})" ${item.available<1?'disabled':''}>Borrow</button>`:`<button class="btn btn-light" onclick="openEquipmentModal(${item.id})">Edit</button>`}</div></article>`;
+  }
+  function renderEquipment(){
+    const query=($('equipment-search')?.value||'').toLowerCase();
+    const list=equipment.filter(x=>x.name.toLowerCase().includes(query));
+    $('equipment-list').innerHTML=list.length?list.map(equipmentCard).join(''):'<div class="empty">No equipment found.</div>';
+  }
+  function renderBorrowings(){
+    const rows=borrowings.filter(x=>currentRole==='admin'||x.userId===currentUserId);
+    $('borrowing-heading').textContent=currentRole==='admin'?'All borrowing requests':'My borrowings';
+    $('borrowing-list').innerHTML=rows.length?rows.map(b=>{
+      const u=getUser(b.userId), e=getEquipment(b.equipmentId);
+      let actions='—';
+      if(currentRole==='admin'&&b.status==='pending') actions=`<button class="btn btn-success" onclick="updateBorrowing(${b.id},'approved')">Approve</button> <button class="btn btn-danger" onclick="updateBorrowing(${b.id},'rejected')">Reject</button>`;
+      else if(currentRole==='admin'&&b.status==='approved') actions=`<button class="btn btn-light" onclick="updateBorrowing(${b.id},'returned')">Mark returned</button>`;
+      return `<tr><td>#${b.id}</td><td>${esc(u?.name||'Unknown')}</td><td>${esc(e?.name||'Deleted equipment')}</td><td>${b.quantity}</td><td>${esc(b.returnDate)}</td><td>${badge(b.status)}</td><td>${actions}</td></tr>`;
+    }).join(''):'<tr><td colspan="7" class="empty">No borrowing records yet.</td></tr>';
+  }
+  function updateBorrowing(id,status){
+    const b=borrowings.find(x=>x.id===id); if(!b)return;
+    const item=getEquipment(b.equipmentId);
+    if(status==='approved') { if(!item||item.available<b.quantity){toast('Not enough available stock.');return;} item.available-=b.quantity; }
+    if(status==='rejected'&&b.status==='approved'&&item)item.available+=b.quantity;
+    if(status==='returned'&&item)item.available+=b.quantity;
+    b.status=status; renderAll(); toast(`Request #${id} ${status}.`);
+  }
+  function renderCategories(){ $('category-list').innerHTML=categories.map(c=>`<tr><td>#${c.id}</td><td><strong>${esc(c.name)}</strong></td><td>${esc(c.description)}</td><td><button class="btn btn-light" onclick="openCategoryModal(${c.id})">Edit</button> <button class="btn btn-danger" onclick="deleteCategory(${c.id})">Delete</button></td></tr>`).join('')||'<tr><td colspan="4" class="empty">No categories.</td></tr>'; }
+  function renderUsers(){ $('user-list').innerHTML=users.map(u=>`<tr><td><div class="person"><span class="avatar">${initials(u.name)}</span><strong>${esc(u.name)}</strong></div></td><td>${esc(u.email)}</td><td>${esc(u.role)}</td><td><button class="btn btn-light" onclick="openUserModal(${u.id})">Edit</button> <button class="btn btn-danger" onclick="deleteUser(${u.id})">Delete</button></td></tr>`).join(''); }
+  function renderDashboard(){
+    $('dashboard-equipment').innerHTML=equipment.slice(0,4).map(equipmentCard).join('');
+    $('dashboard-borrowings').innerHTML=borrowings.slice(-4).reverse().map(b=>{const u=getUser(b.userId),e=getEquipment(b.equipmentId);return `<tr><td><div class="person"><span class="avatar">${initials(u?.name||'?')}</span><strong>${esc(u?.name||'Unknown')}</strong></div></td><td>${esc(e?.name||'Unknown')}</td><td>${esc(b.borrowDate)}</td><td>${badge(b.status)}</td></tr>`}).join('');
+    $('activity-list').innerHTML=borrowings.slice(-4).reverse().map(b=>{const e=getEquipment(b.equipmentId);return `<div class="activity"><div class="activity-icon">${b.status==='returned'?'✓':'⇄'}</div><div><strong>${esc(e?.name||'Equipment')} · ${b.status}</strong><small>Request #${b.id} · Return ${esc(b.returnDate)}</small></div></div>`}).join('')||'<div class="empty">No recent activity.</div>';
+  }
+  function renderAll(){renderStats();renderDashboard();renderEquipment();renderBorrowings();renderCategories();renderUsers();}
+  function openModal(title,html,onSubmit){$('modal-title').textContent=title;$('modal-content').innerHTML=html;$('modal-submit').onclick=onSubmit;$('modal-backdrop').classList.add('show');}
+  function closeModal(){$('modal-backdrop').classList.remove('show');}
+  function openBorrowModal(equipmentId){
+    const options=equipment.filter(e=>e.available>0).map(e=>`<option value="${e.id}" ${e.id===equipmentId?'selected':''}>${esc(e.name)} (${e.available} available)</option>`).join('');
+    if(!options){toast('No equipment is currently available.');return;}
+    openModal('Create borrowing request',`<div class="field"><label>Equipment</label><select id="f-equipment">${options}</select></div><div class="field"><label>Quantity</label><input id="f-quantity" type="number" min="1" value="1"></div><div class="field"><label>Borrow date</label><input id="f-borrow" type="date" value="2026-11-16"></div><div class="field"><label>Expected return date</label><input id="f-return" type="date" value="2026-11-18"></div>`,()=>{
+      const item=getEquipment($('f-equipment').value),qty=Number($('f-quantity').value),borrowDate=$('f-borrow').value,returnDate=$('f-return').value;
+      if(!item||!Number.isInteger(qty)||qty<1||qty>item.available||!borrowDate||!returnDate||returnDate<borrowDate){toast('Please check the form and available quantity.');return;}
+      borrowings.push({id:Math.max(1000,...borrowings.map(x=>x.id))+1,userId:currentRole==='admin'?3:currentUserId,equipmentId:item.id,quantity:qty,borrowDate,returnDate,status:'pending'});closeModal();renderAll();toast('Borrowing request submitted.');
+    });
+  }
+  function openEquipmentModal(id){
+    const item=id?getEquipment(id):null;
+    const cats=categories.map(c=>`<option value="${c.id}" ${item?.categoryId===c.id?'selected':''}>${esc(c.name)}</option>`).join('');
+    openModal(item?'Edit equipment':'Add equipment',`<div class="field"><label>Equipment name</label><input id="f-name" value="${esc(item?.name||'')}" placeholder="e.g. Epson Projector"></div><div class="field"><label>Category</label><select id="f-category">${cats}</select></div><div class="field"><label>Description</label><textarea id="f-description">${esc(item?.description||'')}</textarea></div><div class="field"><label>Total quantity</label><input id="f-total" type="number" min="0" value="${item?.quantity??1}"></div><div class="field"><label>Available quantity</label><input id="f-available" type="number" min="0" value="${item?.available??1}"></div>`,()=>{
+      const name=$('f-name').value.trim(),quantity=Number($('f-total').value),available=Number($('f-available').value);
+      if(!name||!Number.isInteger(quantity)||!Number.isInteger(available)||quantity<0||available<0||available>quantity){toast('Enter a valid name and quantity.');return;}
+      const data={name,categoryId:Number($('f-category').value),description:$('f-description').value,quantity,available,icon:item?.icon||'📦'};
+      if(item)Object.assign(item,data);else equipment.push({id:Math.max(0,...equipment.map(x=>x.id))+1,...data});closeModal();renderAll();toast(item?'Equipment updated.':'Equipment added.');
+    });
+  }
+  function openCategoryModal(id){const item=categories.find(x=>x.id===id);openModal(item?'Edit category':'Add category',`<div class="field"><label>Category name</label><input id="f-name" value="${esc(item?.name||'')}"></div><div class="field"><label>Description</label><textarea id="f-description">${esc(item?.description||'')}</textarea></div>`,()=>{const name=$('f-name').value.trim();if(!name){toast('Category name is required.');return;}if(item){item.name=name;item.description=$('f-description').value;}else categories.push({id:Math.max(0,...categories.map(x=>x.id))+1,name,description:$('f-description').value});closeModal();renderAll();toast('Category saved.');});}
+  function openUserModal(id){const item=users.find(x=>x.id===id);openModal(item?'Edit user':'Add user',`<div class="field"><label>Full name</label><input id="f-name" value="${esc(item?.name||'')}"></div><div class="field"><label>Email</label><input id="f-email" type="email" value="${esc(item?.email||'')}"></div><div class="field"><label>Role</label><select id="f-role"><option value="student" ${item?.role==='student'?'selected':''}>Student</option><option value="admin" ${item?.role==='admin'?'selected':''}>Administrator</option></select></div>`,()=>{const name=$('f-name').value.trim(),email=$('f-email').value.trim();if(!name||!email.includes('@')){toast('Enter a valid name and email.');return;}const data={name,email,role:$('f-role').value};if(item)Object.assign(item,data);else users.push({id:Math.max(0,...users.map(x=>x.id))+1,...data});closeModal();renderAll();toast('User saved.');});}
+  function deleteCategory(id){if(equipment.some(e=>e.categoryId===id)){toast('Cannot delete: category is being used by equipment.');return;}if(confirm('Delete this category?')){categories=categories.filter(x=>x.id!==id);renderAll();}}
+  function deleteUser(id){if(borrowings.some(b=>b.userId===id)){toast('Cannot delete: user has borrowing records.');return;}if(confirm('Delete this user?')){users=users.filter(x=>x.id!==id);renderAll();}}
+  renderAll();
+</script>
+</body>
+</html>
