@@ -7,79 +7,67 @@
   <link rel="stylesheet" href="assets/css/styles.css" />
   <style>
     .auth { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
-
-    .hero { background: var(--primary); color: #fff; padding: 40px 48px; display: flex; flex-direction: column; position: relative; overflow: hidden; }
-    .hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; background: #ffffff12; }
-    .hero::before { width: 340px; height: 340px; right: -110px; top: -90px; }
-    .hero::after { width: 260px; height: 260px; left: -90px; bottom: -80px; }
-    .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; letter-spacing: -.4px; position: relative; z-index: 1; }
-    .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: #fff; color: var(--primary); font-size: 20px; }
-    .brand small { display: block; font-size: 10px; font-weight: 600; letter-spacing: 1.3px; margin-top: 2px; opacity: .75; }
-    .hero-body { margin: auto 0; position: relative; z-index: 1; max-width: 420px; }
-    .hero h2 { font-size: 32px; line-height: 1.15; letter-spacing: -1.1px; margin: 0 0 14px; }
-    .hero p { margin: 0 0 28px; font-size: 14px; line-height: 1.6; opacity: .82; }
-    .steps { display: grid; gap: 14px; }
-    .step { display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 600; }
-    .step span { width: 32px; height: 32px; border-radius: 50%; background: #ffffff22; display: grid; place-items: center; font-size: 12px; font-weight: 800; flex: 0 0 auto; }
-    .hero-foot { position: relative; z-index: 1; font-size: 11px; opacity: .65; }
-
-    .form-side { display: grid; place-items: center; padding: 32px 24px; }
+    .hero { background: var(--bg); border-right: 1px solid var(--hairline); padding: var(--s8) var(--s12); display: flex; flex-direction: column; }
+    .brand { display: flex; align-items: center; gap: var(--s3); font-size: 16px; font-weight: 600; }
+    .brand-mark { width: 36px; height: 36px; border-radius: var(--radius-control); background: var(--accent); color: #fff; display: grid; place-items: center; flex: 0 0 36px; }
+    .brand small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; margin-top: var(--s1); }
+    .hero-body { margin: auto 0; max-width: 420px; }
+    .hero h2 { font-size: 36px; font-weight: 500; letter-spacing: 0; line-height: 1.15; margin: var(--s4) 0; }
+    .hero p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--secondary); }
+    .tag-stack { max-width: 360px; margin: var(--s8) 0 var(--s4); }
+    .tag-stack .tag { height: 112px; padding: var(--s4); }
+    .steps { display: flex; gap: var(--s2); margin-top: var(--s4); }
+    .step { flex: 1; display: flex; flex-direction: column; gap: var(--s2); font-size: 11px; color: var(--muted); }
+    .step::before { content: ""; height: 2px; border-radius: 2px; background: var(--hairline); }
+    .step.is-current { color: var(--accent); font-weight: 500; }
+    .step.is-current::before { background: var(--accent); }
+    .hero-foot { font-size: 12px; color: var(--muted); }
+    .form-side { display: grid; place-items: center; padding: var(--s8) var(--s6); }
     .card { width: 100%; max-width: 400px; }
-    h1 { margin: 6px 0 6px; font-size: 27px; letter-spacing: -.9px; }
-    .sub { color: var(--muted); font-size: 13px; margin: 0 0 24px; line-height: 1.5; }
-
-    .field { margin-bottom: 14px; }
-    .field label { display: block; font-size: 11px; font-weight: 750; color: #62667a; margin-bottom: 6px; }
-    .input-wrap { position: relative; }
-    .strength { display: flex; align-items: center; gap: 5px; margin-top: 8px; }
-    .strength i { flex: 1; height: 4px; border-radius: 4px; background: var(--border); transition: .2s; }
-    .strength small { font-size: 10px; font-weight: 750; color: var(--muted); min-width: 44px; text-align: right; }
-    .strength[data-level="1"] i:nth-child(-n+1) { background: var(--red); }
-    .strength[data-level="2"] i:nth-child(-n+2) { background: var(--orange); }
-    .strength[data-level="3"] i:nth-child(-n+3) { background: #7ab648; }
-    .strength[data-level="4"] i:nth-child(-n+4) { background: var(--green); }
-    .strength[data-level="1"] small { color: var(--red); }
-    .strength[data-level="2"] small { color: var(--orange); }
-    .strength[data-level="3"] small, .strength[data-level="4"] small { color: var(--green); }
-
-    .check { display: flex; align-items: flex-start; gap: 9px; color: #55596b; font-size: 12px; line-height: 1.5; cursor: pointer; margin: 4px 0 4px; }
-    .check input { accent-color: var(--primary); width: 15px; height: 15px; margin: 2px 0 0; flex: 0 0 auto; }
-    #field-terms { margin-bottom: 18px; }
-    .btn { width: 100%; border: 0; border-radius: 10px; padding: 13px 16px; font-size: 13px; font-weight: 750; transition: .15s; }
-    .btn-primary:disabled { opacity: .7; cursor: wait; transform: none; }
-
-    .alert.success { background: var(--green-bg); color: var(--green); }
-    .switch { text-align: center; font-size: 12px; color: var(--muted); margin-top: 22px; }
-
-    @media (max-width: 860px) {
-      .auth { grid-template-columns: 1fr; }
-      .hero { padding: 22px 24px; }
-      .hero-body, .hero-foot { display: none; }
-      .form-side { padding: 28px 20px 40px; align-items: start; }
-    }
+    h1 { margin: var(--s2) 0; font-size: 28px; font-weight: 500; letter-spacing: 0; line-height: 1.15; }
+    .sub { color: var(--secondary); font-size: 14px; margin: 0 0 var(--s6); line-height: 1.5; }
+    .field { margin-bottom: var(--s4); }
+    .field label { display: block; font-size: 12px; font-weight: 500; color: var(--secondary); margin-bottom: var(--s2); }
+    .strength { display: flex; align-items: center; gap: var(--s1); margin-top: var(--s2); }
+    .strength i { flex: 1; height: 4px; border-radius: 4px; background: var(--hairline); transition: background-color 140ms var(--ease); }
+    .strength small { font-size: 11px; color: var(--muted); min-width: 44px; text-align: right; }
+    .strength[data-level="1"] i:nth-child(-n+1), .strength[data-level="2"] i:nth-child(-n+2) { background: var(--muted); }
+    .strength[data-level="3"] i:nth-child(-n+3), .strength[data-level="4"] i:nth-child(-n+4) { background: var(--accent); }
+    .strength[data-level="4"] small { color: var(--accent); }
+    .check { display: flex; align-items: flex-start; gap: var(--s2); color: var(--secondary); font-size: 13px; line-height: 1.5; cursor: pointer; }
+    .check input { accent-color: var(--accent); width: 16px; height: 16px; margin: 2px 0 0; flex: 0 0 auto; }
+    #field-terms { margin-bottom: var(--s5); }
+    .btn { width: 100%; min-height: 44px; }
+    .switch { text-align: center; font-size: 13px; color: var(--muted); margin-top: var(--s6); }
+    .alert.success { background: var(--raised); color: var(--positive); border-color: var(--hairline); }
+    @media (max-width: 860px) { .auth { grid-template-columns: 1fr; } .hero { padding: var(--s6) var(--s5); } .hero-body { display: none; } .form-side { padding: var(--s10) var(--s5); align-items: start; } }
   </style>
 </head>
 <body>
 <div class="auth">
   <section class="hero">
-    <div class="brand"><div class="brand-mark">⌂</div><div>CampusEquip<small>RESOURCE MANAGEMENT</small></div></div>
+    <div class="brand"><div class="brand-mark"><span class="icon i-tag"></span></div><div>CampusEquip<small>Inventory and loans</small></div></div>
     <div class="hero-body">
-      <h2>Join the campus equipment portal.</h2>
-      <p>Create a student account to start borrowing projectors, cameras, laptops, and more for your academic needs.</p>
+      <div class="eyebrow">Student registration</div>
+      <h2>Your next project starts with a request</h2>
+      <p>Create a student account to borrow projectors, cameras, laptops and lab equipment.</p>
+      <div class="tag-stack">
+        <div class="tag"><span class="tag-code">CAT002 · Dell Latitude Laptop</span><span class="tag-name">Dell Latitude Laptop</span><span class="tag-stock">8 of 8 free</span></div>
+      </div>
       <div class="steps">
-        <div class="step"><span>1</span> Create your student account</div>
-        <div class="step"><span>2</span> Browse and request equipment</div>
-        <div class="step"><span>3</span> Pick it up once approved</div>
+        <div class="step is-current">Create account</div>
+        <div class="step">Request equipment</div>
+        <div class="step">Collect when approved</div>
       </div>
     </div>
-    <div class="hero-foot">© 2026 CampusEquip · Campus resource portal</div>
+    <div class="hero-foot">Student accounts only · Campus equipment office</div>
   </section>
 
   <section class="form-side">
     <div class="card">
       <div class="eyebrow">Get started</div>
-      <h1>Create your account</h1>
-      <p class="sub">Fill in your details below. Administrator accounts are created by the campus admin.</p>
+      <h1>Create your student account</h1>
+      <p class="sub">Administrator accounts are created by the campus office.</p>
 
       <div class="alert" id="alert" role="alert"></div>
 
@@ -112,13 +100,13 @@
           <div class="error" id="err-confirm"></div>
         </div>
         <div class="field" id="field-terms">
-          <label class="check"><input type="checkbox" id="terms" /> <span>I agree to follow the campus equipment borrowing rules and return items on time.</span></label>
+          <label class="check"><input type="checkbox" id="terms" /> <span>I agree to return borrowed equipment on time and in the condition it was issued.</span></label>
           <div class="error" id="err-terms"></div>
         </div>
         <button class="btn btn-primary" id="submit" type="submit">Create account</button>
       </form>
 
-      <div class="switch">Already have an account? <a href="login.html">Sign in</a></div>
+      <div class="switch">Already registered? <a href="login.html">Sign in</a></div>
     </div>
   </section>
 </div>

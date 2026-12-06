@@ -22,5 +22,37 @@
     "password_hash": "scrypt:32768:8:1$Tpt3W2IObWZXAnDD$d2780b17dda9988ff1199162f41cfc24415d6befb0bb73f996998be8ac8ab1f719a0827b2aae694e245929b200a85ff8f928154a113fbc735cabc52922359f83",
     "role": "student",
     "created_at": "2026-11-29T08:42:47+00:00"
+  },
+  {
+    "user_id": "USR0004",
+    "name": "Zaki Maula Dhia",
+    "email": "zaki@university.ac.id",
+    "password_hash": "scrypt:32768:8:1$Tpt3W2IObWZXAnDD$d2780b17dda9988ff1199162f41cfc24415d6befb0bb73f996998be8ac8ab1f719a0827b2aae694e245929b200a85ff8f928154a113fbc735cabc52922359f83",
+    "role": "student",
+    "created_at": "2026-11-29T08:42:47+00:00"
+  },
+  {
+    "user_id": "USR0005",
+    "name": "Dzaki Khothir",
+    "email": "dzaki@university.ac.id",
+    "password_hash": "scrypt:32768:8:1$Tpt3W2IObWZXAnDD$d2780b17dda9988ff1199162f41cfc24415d6befb0bb73f996998be8ac8ab1f719a0827b2aae694e245929b200a85ff8f928154a113fbc735cabc52922359f83",
+    "role": "student",
+    "created_at": "2026-11-29T08:42:47+00:00"
+  },
+  {
+    "user_id": "USR0006",
+    "name": "Junadil Muqorobin",
+    "email": "junadil@university.ac.id",
+    "password_hash": "scrypt:32768:8:1$Tpt3W2IObWZXAnDD$d2780b17dda9988ff1199162f41cfc24415d6befb0bb73f996998be8ac8ab1f719a0827b2aae694e245929b200a85ff8f928154a113fbc735cabc52922359f83",
+    "role": "student",
+    "created_at": "2026-11-29T08:42:47+00:00"
+  },
+  {
+    "user_id": "USR0007",
+    "name": "Loh Suwargi Nitis Hamengku Bintang",
+    "email": "loh@university.ac.id",
+    "password_hash": "scrypt:32768:8:1$Tpt3W2IObWZXAnDD$d2780b17dda9988ff1199162f41cfc24415d6befb0bb73f996998be8ac8ab1f719a0827b2aae694e245929b200a85ff8f928154a113fbc735cabc52922359f83",
+    "role": "student",
+    "created_at": "2026-11-29T08:42:47+00:00"
   }
 ]

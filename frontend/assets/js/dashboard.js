@@ -13,7 +13,8 @@ const isAdmin = () => Boolean(state.user && state.user.role === 'admin');
 const esc = value => String(value ?? '').replace(
   /[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])
 );
-const badge = status => `<span class="badge ${String(status).toLowerCase()}">${esc(status)}</span>`;
+const icon = (name, size = '') => `<span class="icon i-${name}${size ? ' icon--' + size : ''}"></span>`;
+const statusText = status => `<span class="status"><span class="dot dot--${String(status).toLowerCase()}"></span>${esc(status)}</span>`;
 const initials = name => String(name || '?').split(' ')
   .map(part => part[0]).filter(Boolean).slice(0, 2).join('').toUpperCase() || '?';
 const categoryName = id => state.categories.find(c => c.category_id === id)?.name || 'Uncategorized';
@@ -31,7 +32,7 @@ function today(offset = 0) {
 
 function toast(message) {
   const el = $('toast');
-  el.textContent = message;
+  el.textContent = String(message).replace(/\.+$/, '');
   el.classList.add('show');
   setTimeout(() => el.classList.remove('show'), 2800);
 }
@@ -42,7 +43,7 @@ function applyIdentity() {
   $('sidebar-name').textContent = state.user.name;
   $('sidebar-role').textContent = roleText;
   $('sidebar-avatar').textContent = initials(state.user.name);
-  $('header-action').textContent = isAdmin() ? '＋ Add equipment' : '＋ Borrow equipment';
+  $('header-action').innerHTML = `${icon('plus')} ${isAdmin() ? 'Add equipment' : 'Borrow equipment'}`;
   $('header-action').onclick = isAdmin() ? () => openEquipmentModal() : () => openBorrowModal();
   document.querySelectorAll('.admin-only').forEach(el => {
     el.style.display = isAdmin() ? '' : 'none';
@@ -107,10 +108,11 @@ function renderStats() {
 function equipmentCard(item) {
   const qty = available(item);
   const disabled = borrowable(item) ? '' : 'disabled';
+  const state = item.status === 'Unavailable' ? 'unavailable' : qty > 0 ? 'available' : 'borrowed';
   const action = isAdmin()
-    ? `<a class="btn btn-light" href="equipment-detail.html?id=${encodeURIComponent(item.equipment_id)}">Details</a> <button class="btn btn-light" onclick="openEquipmentModal('${esc(item.equipment_id)}')">Edit</button>`
-    : `<button class="btn btn-primary" onclick="openBorrowModal('${esc(item.equipment_id)}')" ${disabled}>Borrow</button>`;
-  return `<article class="equipment-card"><div class="equipment-visual">${esc(item.image || '📦')}</div><h4>${esc(item.name)}</h4><div class="category">${esc(categoryName(item.category_id))}</div><div class="card-foot"><span class="stock ${qty <= 1 ? 'low' : ''}">${qty} available</span>${action}</div></article>`;
+    ? `<a class="btn btn-light" href="equipment-detail.html?id=${encodeURIComponent(item.equipment_id)}">${icon('eye', 16)} Details</a> <button class="btn btn-light" onclick="openEquipmentModal('${esc(item.equipment_id)}')">${icon('pencil', 16)} Edit</button>`
+    : `<button class="btn btn-primary" onclick="openBorrowModal('${esc(item.equipment_id)}')" ${disabled}>${icon('plus', 16)} Borrow</button>`;
+  return `<article class="equipment-card"><div class="tag"><span class="tag-code">${esc(item.equipment_id)} · ${esc(categoryName(item.category_id))}</span><span class="tag-name">${esc(item.name)}</span><span class="tag-stock">${qty} of ${esc(item.quantity)} free</span></div><div class="card-foot"><span class="status"><span class="dot dot--${state}"></span>${esc(item.status)}</span>${action}</div></article>`;
 }
 
 function renderEquipment() {
@@ -131,23 +133,23 @@ function renderBorrowings() {
   const rows = state.borrowings.filter(b => !status || b.status === status);
   $('borrowing-heading').textContent = isAdmin() ? 'All borrowing requests' : 'My borrowings';
   $('borrowing-list').innerHTML = rows.length ? rows.map(b => {
-    let actions = `<button class="btn btn-light" onclick="viewBorrowing('${esc(b.borrowing_id)}')">View</button>`;
+    let actions = `<button class="btn btn-light" onclick="viewBorrowing('${esc(b.borrowing_id)}')">${icon('eye', 16)} View</button>`;
     if (isAdmin() && b.status === 'Pending') {
-      actions += ` <button class="btn btn-success" onclick="updateBorrowing('${esc(b.borrowing_id)}','approve')">Approve</button> <button class="btn btn-danger" onclick="updateBorrowing('${esc(b.borrowing_id)}','reject')">Reject</button>`;
+      actions += ` <button class="btn btn-success" onclick="updateBorrowing('${esc(b.borrowing_id)}','approve')">${icon('check', 16)} Approve</button> <button class="btn btn-danger" onclick="updateBorrowing('${esc(b.borrowing_id)}','reject')">${icon('x', 16)} Reject</button>`;
     } else if (isAdmin() && b.status === 'Approved') {
-      actions += ` <button class="btn btn-light" onclick="updateBorrowing('${esc(b.borrowing_id)}','borrow')">Hand over</button>`;
+      actions += ` <button class="btn btn-light" onclick="updateBorrowing('${esc(b.borrowing_id)}','borrow')">${icon('box', 16)} Hand over</button>`;
     } else if (isAdmin() && b.status === 'Borrowed') {
-      actions += ` <button class="btn btn-success" onclick="updateBorrowing('${esc(b.borrowing_id)}','return')">Record return</button>`;
+      actions += ` <button class="btn btn-success" onclick="updateBorrowing('${esc(b.borrowing_id)}','return')">${icon('check', 16)} Record return</button>`;
     } else if (!isAdmin() && b.status === 'Pending') {
-      actions += ` <button class="btn btn-danger" onclick="deleteBorrowing('${esc(b.borrowing_id)}')">Cancel</button>`;
+      actions += ` <button class="btn btn-danger" onclick="deleteBorrowing('${esc(b.borrowing_id)}')">${icon('trash', 16)} Cancel</button>`;
     }
-    return `<tr><td>#${esc(b.borrowing_id)}</td><td>${esc(userName(b.user_id))}</td><td>${esc(equipmentName(b.equipment_id))}</td><td>${esc(b.quantity)}</td><td>${esc(b.return_date)}</td><td>${badge(b.status)}</td><td>${actions}</td></tr>`;
+    return `<tr><td class="mono">${esc(b.borrowing_id)}</td><td>${esc(userName(b.user_id))}</td><td>${esc(equipmentName(b.equipment_id))}</td><td class="mono">${esc(b.quantity)}</td><td class="mono">${esc(b.return_date)}</td><td>${statusText(b.status)}</td><td>${actions}</td></tr>`;
   }).join('') : '<tr><td colspan="7" class="empty">No borrowing records yet.</td></tr>';
 }
 
 function renderCategories() {
   $('category-list').innerHTML = state.categories.map(c =>
-    `<tr><td>#${esc(c.category_id)}</td><td><strong>${esc(c.name)}</strong></td><td>${esc(c.description)}</td><td><button class="btn btn-light" onclick="openCategoryModal('${esc(c.category_id)}')">Edit</button> <button class="btn btn-danger" onclick="deleteCategory('${esc(c.category_id)}')">Delete</button></td></tr>`
+    `<tr><td class="mono">${esc(c.category_id)}</td><td>${esc(c.name)}</td><td>${esc(c.description)}</td><td><button class="btn btn-light" onclick="openCategoryModal('${esc(c.category_id)}')">${icon('pencil', 16)} Edit</button> <button class="btn btn-danger" onclick="deleteCategory('${esc(c.category_id)}')">${icon('trash', 16)} Delete</button></td></tr>`
   ).join('') || '<tr><td colspan="4" class="empty">No categories.</td></tr>';
 }
 
@@ -157,7 +159,7 @@ function renderUsers() {
   const users = state.users.filter(u => !query || u.name.toLowerCase().includes(query)
     || u.email.toLowerCase().includes(query));
   $('user-list').innerHTML = users.map(u =>
-    `<tr><td><div class="person"><span class="avatar">${initials(u.name)}</span><strong>${esc(u.name)}</strong></div></td><td>${esc(u.email)}</td><td>${esc(u.role)}</td><td><button class="btn btn-light" onclick="openUserModal('${esc(u.user_id)}')">Edit</button> <button class="btn btn-danger" onclick="deleteUser('${esc(u.user_id)}')">Delete</button></td></tr>`
+    `<tr><td><div class="person"><span class="avatar">${initials(u.name)}</span>${esc(u.name)}</div></td><td>${esc(u.email)}</td><td>${u.role === 'admin' ? 'Administrator' : 'Student'}</td><td><button class="btn btn-light" onclick="openUserModal('${esc(u.user_id)}')">${icon('pencil', 16)} Edit</button> <button class="btn btn-danger" onclick="deleteUser('${esc(u.user_id)}')">${icon('trash', 16)} Delete</button></td></tr>`
   ).join('') || '<tr><td colspan="4" class="empty">No users found.</td></tr>';
 }
 
@@ -169,11 +171,11 @@ function renderDashboard() {
 
   const recent = state.borrowings.slice(-4).reverse();
   $('dashboard-borrowings').innerHTML = recent.map(b =>
-    `<tr><td><div class="person"><span class="avatar">${initials(userName(b.user_id))}</span><strong>${esc(userName(b.user_id))}</strong></div></td><td>${esc(equipmentName(b.equipment_id))}</td><td>${esc(b.borrow_date)}</td><td>${badge(b.status)}</td></tr>`
+    `<tr><td><div class="person"><span class="avatar">${initials(userName(b.user_id))}</span>${esc(userName(b.user_id))}</div></td><td>${esc(equipmentName(b.equipment_id))}</td><td class="mono">${esc(b.borrow_date)}</td><td>${statusText(b.status)}</td></tr>`
   ).join('') || '<tr><td colspan="4" class="empty">No borrowing requests yet.</td></tr>';
 
   $('activity-list').innerHTML = recent.map(b =>
-    `<div class="activity"><div class="activity-icon">${b.status === 'Returned' ? '✓' : '⇄'}</div><div><strong>${esc(equipmentName(b.equipment_id))} · ${esc(b.status)}</strong><small>Request #${esc(b.borrowing_id)} · Return ${esc(b.return_date)}</small></div></div>`
+    `<div class="activity"><div class="activity-icon">${icon(b.status === 'Returned' ? 'check' : 'swap', 16)}</div><div><strong>${esc(equipmentName(b.equipment_id))} · ${esc(b.status)}</strong><small class="mono">${esc(b.borrowing_id)} · due ${esc(b.return_date)}</small></div></div>`
   ).join('') || '<div class="empty">No recent activity.</div>';
 }
 
@@ -264,7 +266,7 @@ function openEquipmentModal(id) {
     <div class="field"><label>Status</label><select id="f-status">${statuses}</select></div>
     <div class="field"><label>Total quantity</label><input id="f-total" type="number" min="0" value="${item?.quantity ?? 1}"></div>
     <div class="field"><label>Available quantity</label><input id="f-available" type="number" min="0" value="${item?.available_quantity ?? 1}"></div>
-    <div class="field"><label>Image (emoji or path)</label><input id="f-image" value="${esc(item?.image || '📦')}"></div>
+    <div class="field"><label>Image path</label><input id="f-image" value="${esc(item?.image || '')}" placeholder="assets/images/equipment.png"></div>
   `, async () => {
     const name = $('f-name').value.trim();
     const quantity = Number($('f-total').value);
@@ -282,7 +284,7 @@ function openEquipmentModal(id) {
       status: $('f-status').value,
       quantity,
       available_quantity: availableQuantity,
-      image: $('f-image').value.trim() || '📦',
+      image: $('f-image').value.trim() || item?.image || '',
     };
     await runAction(
       () => item
@@ -343,15 +345,24 @@ function openUserModal(id) {
 function viewBorrowing(id) {
   const b = state.borrowings.find(record => record.borrowing_id === id);
   if (!b) return;
-  openModal(`Request #${esc(b.borrowing_id)}`, `
+  const rejected = b.status === 'Rejected';
+  const sequence = rejected ? ['Requested', 'Rejected'] : ['Requested', 'Approved', 'Handed over', 'Returned'];
+  const positions = ['Pending', 'Approved', 'Borrowed', 'Returned'];
+  const current = rejected ? 1 : positions.indexOf(b.status);
+  const steps = sequence.map((label, index) =>
+    `<div class="step ${index < current ? 'is-done' : index === current ? 'is-current' : ''}">${label}</div>`
+  ).join('');
+
+  openModal(`Request ${esc(b.borrowing_id)}`, `
+    <div class="steps">${steps}</div>
     <div class="field"><label>Student</label><div>${esc(userName(b.user_id))}</div></div>
     <div class="field"><label>Equipment</label><div>${esc(equipmentName(b.equipment_id))}</div></div>
-    <div class="field"><label>Quantity</label><div>${esc(b.quantity)}</div></div>
-    <div class="field"><label>Borrow date</label><div>${esc(b.borrow_date)}</div></div>
-    <div class="field"><label>Return date</label><div>${esc(b.return_date)}</div></div>
-    <div class="field"><label>Actual return date</label><div>${esc(b.actual_return_date || '—')}</div></div>
+    <div class="field"><label>Quantity</label><div class="mono">${esc(b.quantity)}</div></div>
+    <div class="field"><label>Borrow date</label><div class="mono">${esc(b.borrow_date)}</div></div>
+    <div class="field"><label>Return date</label><div class="mono">${esc(b.return_date)}</div></div>
+    <div class="field"><label>Actual return date</label><div class="mono">${esc(b.actual_return_date || '—')}</div></div>
     <div class="field"><label>Purpose</label><div>${esc(b.purpose || '—')}</div></div>
-    <div class="field"><label>Status</label><div>${badge(b.status)}</div></div>
+    <div class="field"><label>Status</label><div>${statusText(b.status)}</div></div>
   `, null, 'Close');
 }
 

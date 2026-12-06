@@ -32,9 +32,9 @@ $('login-form').addEventListener('submit', async e => {
   showAlert('');
   const email = $('email').value.trim(), password = $('password').value;
   let ok = true;
-  if (!email) { setError('email', 'Email is required.'); ok = false; }
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError('email', 'Enter a valid email address.'); ok = false; }
-  if (!password) { setError('password', 'Password is required.'); ok = false; }
+  if (!email) { setError('email', 'Email is required'); ok = false; }
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError('email', 'Enter a valid email address'); ok = false; }
+  if (!password) { setError('password', 'Password is required'); ok = false; }
   if (!ok) return;
 
   const btn = $('submit');
@@ -46,7 +46,7 @@ $('login-form').addEventListener('submit', async e => {
       password,
       remember: $('remember').checked,
     });
-    btn.textContent = 'Success! Redirecting…';
+    btn.textContent = 'Signed in, redirecting';
     setTimeout(() => { window.location.href = Auth.dashboardUrl(data.user); }, 400);
   } catch (err) {
     showAlert(err.message);

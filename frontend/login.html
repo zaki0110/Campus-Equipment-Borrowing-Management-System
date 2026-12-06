@@ -7,71 +7,55 @@
   <link rel="stylesheet" href="assets/css/styles.css" />
   <style>
     .auth { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
-
-    /* Left brand panel */
-    .hero { background: var(--primary); color: #fff; padding: 40px 48px; display: flex; flex-direction: column; position: relative; overflow: hidden; }
-    .hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; background: #ffffff12; }
-    .hero::before { width: 340px; height: 340px; right: -110px; top: -90px; }
-    .hero::after { width: 260px; height: 260px; left: -90px; bottom: -80px; }
-    .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; letter-spacing: -.4px; position: relative; z-index: 1; }
-    .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: #fff; color: var(--primary); font-size: 20px; }
-    .brand small { display: block; font-size: 10px; font-weight: 600; letter-spacing: 1.3px; margin-top: 2px; opacity: .75; }
-    .hero-body { margin: auto 0; position: relative; z-index: 1; max-width: 420px; }
-    .hero h2 { font-size: 32px; line-height: 1.15; letter-spacing: -1.1px; margin: 0 0 14px; }
-    .hero p { margin: 0 0 28px; font-size: 14px; line-height: 1.6; opacity: .82; }
-    .points { display: grid; gap: 12px; }
-    .point { display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 600; }
-    .point span { width: 32px; height: 32px; border-radius: 10px; background: #ffffff22; display: grid; place-items: center; font-size: 15px; flex: 0 0 auto; }
-    .hero-foot { position: relative; z-index: 1; font-size: 11px; opacity: .65; }
-
-    /* Right form panel */
-    .form-side { display: grid; place-items: center; padding: 32px 24px; }
+    .hero { background: var(--bg); border-right: 1px solid var(--hairline); padding: var(--s8) var(--s12); display: flex; flex-direction: column; }
+    .brand { display: flex; align-items: center; gap: var(--s3); font-size: 16px; font-weight: 600; }
+    .brand-mark { width: 36px; height: 36px; border-radius: var(--radius-control); background: var(--accent); color: #fff; display: grid; place-items: center; flex: 0 0 36px; }
+    .brand small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; margin-top: var(--s1); }
+    .hero-body { margin: auto 0; max-width: 420px; }
+    .hero h2 { font-size: 36px; font-weight: 500; letter-spacing: 0; line-height: 1.15; margin: var(--s4) 0 var(--s4); }
+    .hero p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--secondary); }
+    .tag-stack { max-width: 360px; margin: var(--s8) 0 var(--s4); }
+    .tag-stack .tag { height: 112px; padding: var(--s4); margin-bottom: -8px; }
+    .tag-stack .tag-back { background: var(--raised); box-shadow: none; }
+    .hero-foot { font-size: 12px; color: var(--muted); }
+    .form-side { display: grid; place-items: center; padding: var(--s8) var(--s6); }
     .card { width: 100%; max-width: 400px; }
-    h1 { margin: 6px 0 6px; font-size: 27px; letter-spacing: -.9px; }
-    .sub { color: var(--muted); font-size: 13px; margin: 0 0 26px; line-height: 1.5; }
-
-    .field { margin-bottom: 15px; }
-    .field label { display: block; font-size: 11px; font-weight: 750; color: #62667a; margin-bottom: 6px; }
-    .input-wrap { position: relative; }
-    .row { display: flex; justify-content: space-between; align-items: center; margin: 2px 0 20px; font-size: 12px; }
-    .check { display: flex; align-items: center; gap: 8px; color: #55596b; cursor: pointer; }
-    .check input { accent-color: var(--primary); width: 15px; height: 15px; margin: 0; }
-    .btn { width: 100%; border: 0; border-radius: 10px; padding: 13px 16px; font-size: 13px; font-weight: 750; transition: .15s; }
-    .btn-primary:disabled { opacity: .7; cursor: wait; transform: none; }
-
-    .switch { text-align: center; font-size: 12px; color: var(--muted); margin-top: 22px; }
-    .notice { background: #fff8e9; color: #946116; padding: 11px 13px; border-radius: 9px; font-size: 11px; margin-top: 22px; line-height: 1.6; }
-    .notice code { background: #00000008; padding: 1px 5px; border-radius: 4px; font-size: 10.5px; }
-
-    @media (max-width: 860px) {
-      .auth { grid-template-columns: 1fr; }
-      .hero { padding: 22px 24px; }
-      .hero-body, .hero-foot { display: none; }
-      .form-side { padding: 28px 20px 40px; align-items: start; }
-    }
+    h1 { margin: var(--s2) 0; font-size: 28px; font-weight: 500; letter-spacing: 0; line-height: 1.15; }
+    .sub { color: var(--secondary); font-size: 14px; margin: 0 0 var(--s6); line-height: 1.5; }
+    .field { margin-bottom: var(--s4); }
+    .field label { display: block; font-size: 12px; font-weight: 500; color: var(--secondary); margin-bottom: var(--s2); }
+    .row { display: flex; justify-content: space-between; align-items: center; margin: var(--s1) 0 var(--s5); font-size: 13px; }
+    .check { display: flex; align-items: center; gap: var(--s2); color: var(--secondary); cursor: pointer; }
+    .check input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+    .btn { width: 100%; min-height: 44px; }
+    .switch { text-align: center; font-size: 13px; color: var(--muted); margin-top: var(--s6); }
+    .notice { background: var(--raised); border: 1px solid var(--hairline); color: var(--secondary); padding: 12px; border-radius: var(--radius-control); font-size: 12px; margin-top: var(--s6); line-height: 1.6; }
+    .notice strong { font-weight: 500; color: var(--text); }
+    .notice code { font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace; font-size: 11px; }
+    @media (max-width: 860px) { .auth { grid-template-columns: 1fr; } .hero { padding: var(--s6) var(--s5); } .hero-body { display: none; } .form-side { padding: var(--s10) var(--s5); align-items: start; } }
   </style>
 </head>
 <body>
 <div class="auth">
   <section class="hero">
-    <div class="brand"><div class="brand-mark">⌂</div><div>CampusEquip<small>RESOURCE MANAGEMENT</small></div></div>
+    <div class="brand"><div class="brand-mark"><span class="icon i-tag"></span></div><div>CampusEquip<small>Inventory and loans</small></div></div>
     <div class="hero-body">
-      <h2>Borrow campus equipment, without the paperwork.</h2>
-      <p>Browse available equipment, submit a borrowing request, and track its status in one place.</p>
-      <div class="points">
-        <div class="point"><span>▣</span> Browse real-time equipment availability</div>
-        <div class="point"><span>⇄</span> Submit and track borrowing requests</div>
-        <div class="point"><span>✓</span> Get approval from the administrator</div>
+      <div class="eyebrow">Campus equipment portal</div>
+      <h2>Borrow the gear your course needs</h2>
+      <p>Find equipment, send a request, and see when it is approved.</p>
+      <div class="tag-stack">
+        <div class="tag"><span class="tag-code">CAT004 · Epson Projector</span><span class="tag-name">Epson Projector</span><span class="tag-stock">4 of 5 free</span></div>
+        <div class="tag tag-back"><span class="tag-code">CAT003 · Canon EOS Camera</span><span class="tag-name">Canon EOS Camera</span><span class="tag-stock">4 of 4 free</span></div>
       </div>
     </div>
-    <div class="hero-foot">© 2026 CampusEquip · Campus resource portal</div>
+    <div class="hero-foot">Campus equipment office · Loans desk</div>
   </section>
 
   <section class="form-side">
     <div class="card">
-      <div class="eyebrow">Welcome back</div>
-      <h1>Sign in to your account</h1>
-      <p class="sub">Enter your campus email and password to continue.</p>
+      <div class="eyebrow">Sign in</div>
+      <h1>Sign in to your campus account</h1>
+      <p class="sub">Use your university email and password.</p>
 
       <div class="alert" id="alert" role="alert"></div>
 
@@ -96,7 +80,7 @@
         <button class="btn btn-primary" id="submit" type="submit">Sign in</button>
       </form>
 
-      <div class="switch">Don’t have an account? <a href="register.html">Create account</a></div>
+      <div class="switch">Need a student account? <a href="register.html">Register</a></div>
 
       <div class="notice">
         <strong>Development accounts</strong><br />
