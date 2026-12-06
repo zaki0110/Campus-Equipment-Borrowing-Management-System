@@ -1,0 +1,27 @@
+[
+  {
+    "category_id": "CAT001",
+    "name": "Electronics",
+    "description": "Audio, video and other electronic devices."
+  },
+  {
+    "category_id": "CAT002",
+    "name": "Computer Equipment",
+    "description": "Laptops, tablets and computer accessories."
+  },
+  {
+    "category_id": "CAT003",
+    "name": "Photography",
+    "description": "Cameras, lenses and photography accessories."
+  },
+  {
+    "category_id": "CAT004",
+    "name": "Presentation Equipment",
+    "description": "Projectors, screens and presentation tools."
+  },
+  {
+    "category_id": "CAT005",
+    "name": "Laboratory Equipment",
+    "description": "Instruments and tools for lab sessions."
+  }
+]

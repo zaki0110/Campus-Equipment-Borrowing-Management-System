@@ -1,44 +1,37 @@
 import sys
-from datetime import datetime, timezone
 from pathlib import Path
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from flask import Flask, jsonify, request, send_from_directory
+from flask import Flask, jsonify, send_from_directory
 
 from backend.config import DEV_SECRET, FRONTEND_DIR, Config
+from backend.data.seed import (seed_borrowings, seed_categories, seed_equipment,
+                               seed_users)
 from backend.routes.auth import bp as auth_bp
-from backend.services.auth_service import hash_password
+from backend.routes.borrowings import bp as borrowings_bp
+from backend.routes.categories import bp as categories_bp
+from backend.routes.dashboard import bp as dashboard_bp
+from backend.routes.equipment import bp as equipment_bp
+from backend.routes.users import bp as users_bp
 from backend.services.store import JsonStore
 
 
-def seed_users():
-    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    return [
-        {
-            "user_id": "USR0001",
-            "name": "Admin Campus",
-            "email": "admin@university.ac.id",
-            "password_hash": hash_password("password123"),
-            "role": "admin",
-            "created_at": now,
-        },
-        {
-            "user_id": "USR0002",
-            "name": "John Doe",
-            "email": "john@university.ac.id",
-            "password_hash": hash_password("password123"),
-            "role": "student",
-            "created_at": now,
-        },
-    ]
+STORES = (
+    ("USER_STORE", "USER_STORE_PATH", seed_users),
+    ("CATEGORY_STORE", "CATEGORY_STORE_PATH", seed_categories),
+    ("EQUIPMENT_STORE", "EQUIPMENT_STORE_PATH", seed_equipment),
+    ("BORROWING_STORE", "BORROWING_STORE_PATH", seed_borrowings),
+)
 
 
 def create_app(config_object=Config):
     app = Flask(__name__, static_folder=None)
     app.config.from_object(config_object)
-    app.config["USER_STORE"] = JsonStore(app.config["USER_STORE_PATH"], seed=seed_users)
+
+    for store_key, path_key, seed in STORES:
+        app.config[store_key] = JsonStore(app.config[path_key], seed=seed)
 
     if app.config["SECRET_KEY"] == DEV_SECRET:
         print(
@@ -47,7 +40,15 @@ def create_app(config_object=Config):
             file=sys.stderr,
         )
 
-    app.register_blueprint(auth_bp)
+    for blueprint in (
+        auth_bp,
+        categories_bp,
+        equipment_bp,
+        borrowings_bp,
+        users_bp,
+        dashboard_bp,
+    ):
+        app.register_blueprint(blueprint)
 
     @app.errorhandler(404)
     def not_found(error):

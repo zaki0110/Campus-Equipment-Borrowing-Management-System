@@ -14,3 +14,6 @@ class Config:
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     USER_STORE_PATH = DATA_DIR / "users.json"
+    CATEGORY_STORE_PATH = DATA_DIR / "categories.json"
+    EQUIPMENT_STORE_PATH = DATA_DIR / "equipment.json"
+    BORROWING_STORE_PATH = DATA_DIR / "borrowings.json"

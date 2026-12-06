@@ -1,0 +1,26 @@
+[
+  {
+    "user_id": "USR0001",
+    "name": "Admin Campus",
+    "email": "admin@university.ac.id",
+    "password_hash": "scrypt:32768:8:1$bIid5FO36IiWNHn4$50f2c82e793da1a4acfdd4d0c23a5cd7c2db21333b02c849e9ad479fe3dd19653d12efabacdb978e748ea3b14830dde0ebc420cc357798581d29f9f82b2f7043",
+    "role": "admin",
+    "created_at": "2026-11-29T08:42:47+00:00"
+  },
+  {
+    "user_id": "USR0002",
+    "name": "John Doe",
+    "email": "john@university.ac.id",
+    "password_hash": "scrypt:32768:8:1$Tpt3W2IObWZXAnDD$d2780b17dda9988ff1199162f41cfc24415d6befb0bb73f996998be8ac8ab1f719a0827b2aae694e245929b200a85ff8f928154a113fbc735cabc52922359f83",
+    "role": "student",
+    "created_at": "2026-11-29T08:42:47+00:00"
+  },
+  {
+    "user_id": "USR0003",
+    "name": "Sarah Wilson",
+    "email": "sarah@university.ac.id",
+    "password_hash": "scrypt:32768:8:1$Tpt3W2IObWZXAnDD$d2780b17dda9988ff1199162f41cfc24415d6befb0bb73f996998be8ac8ab1f719a0827b2aae694e245929b200a85ff8f928154a113fbc735cabc52922359f83",
+    "role": "student",
+    "created_at": "2026-11-29T08:42:47+00:00"
+  }
+]

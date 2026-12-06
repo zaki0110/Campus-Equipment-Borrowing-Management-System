@@ -1,4 +1,3 @@
-const DASHBOARD_URL = Auth.dashboardUrl();
 const $ = id => document.getElementById(id);
 
 function setError(field, message) {
@@ -42,13 +41,13 @@ $('login-form').addEventListener('submit', async e => {
   btn.disabled = true;
   btn.textContent = 'Signing in…';
   try {
-    await Api.post('/api/auth/login', {
+    const data = await Api.post('/api/auth/login', {
       email,
       password,
       remember: $('remember').checked,
     });
     btn.textContent = 'Success! Redirecting…';
-    setTimeout(() => { window.location.href = DASHBOARD_URL; }, 400);
+    setTimeout(() => { window.location.href = Auth.dashboardUrl(data.user); }, 400);
   } catch (err) {
     showAlert(err.message);
     btn.disabled = false;

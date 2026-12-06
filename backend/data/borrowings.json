@@ -1,0 +1,112 @@
+[
+  {
+    "borrowing_id": "BRW001",
+    "user_id": "USR0002",
+    "equipment_id": "EQ001",
+    "borrow_date": "2026-11-20",
+    "return_date": "2026-11-25",
+    "actual_return_date": null,
+    "quantity": 1,
+    "purpose": "Class presentation",
+    "status": "Pending"
+  },
+  {
+    "borrowing_id": "BRW002",
+    "user_id": "USR0002",
+    "equipment_id": "EQ002",
+    "borrow_date": "2026-11-18",
+    "return_date": "2026-11-22",
+    "actual_return_date": null,
+    "quantity": 1,
+    "purpose": "Photography club event",
+    "status": "Approved"
+  },
+  {
+    "borrowing_id": "BRW003",
+    "user_id": "USR0002",
+    "equipment_id": "EQ003",
+    "borrow_date": "2026-11-10",
+    "return_date": "2026-11-14",
+    "actual_return_date": "2026-11-13",
+    "quantity": 1,
+    "purpose": "Lab session",
+    "status": "Returned"
+  },
+  {
+    "borrowing_id": "BRW004",
+    "user_id": "USR0002",
+    "equipment_id": "EQ005",
+    "borrow_date": "2026-11-21",
+    "return_date": "2026-11-28",
+    "actual_return_date": null,
+    "quantity": 2,
+    "purpose": "Audio recording project",
+    "status": "Borrowed"
+  },
+  {
+    "borrowing_id": "BRW005",
+    "user_id": "USR0002",
+    "equipment_id": "EQ009",
+    "borrow_date": "2026-11-19",
+    "return_date": "2026-11-24",
+    "actual_return_date": null,
+    "quantity": 1,
+    "purpose": "Documentary filming",
+    "status": "Borrowed"
+  },
+  {
+    "borrowing_id": "BRW006",
+    "user_id": "USR0002",
+    "equipment_id": "EQ007",
+    "borrow_date": "2026-11-15",
+    "return_date": "2026-11-17",
+    "actual_return_date": null,
+    "quantity": 1,
+    "purpose": "Personal experiment",
+    "status": "Rejected"
+  },
+  {
+    "borrowing_id": "BRW007",
+    "user_id": "USR0002",
+    "equipment_id": "EQ004",
+    "borrow_date": "2026-11-22",
+    "return_date": "2026-11-26",
+    "actual_return_date": null,
+    "quantity": 1,
+    "purpose": "Seminar event",
+    "status": "Borrowed"
+  },
+  {
+    "borrowing_id": "BRW008",
+    "user_id": "USR0003",
+    "equipment_id": "EQ006",
+    "borrow_date": "2026-11-21",
+    "return_date": "2026-11-27",
+    "actual_return_date": null,
+    "quantity": 2,
+    "purpose": "Design studio project",
+    "status": "Borrowed"
+  },
+  {
+    "borrowing_id": "BRW009",
+    "user_id": "USR0003",
+    "equipment_id": "EQ001",
+    "borrow_date": "2026-11-23",
+    "return_date": "2026-11-26",
+    "actual_return_date": null,
+    "quantity": 1,
+    "purpose": "Student council meeting",
+    "status": "Pending"
+  },
+  {
+    "borrowing_id": "BRW010",
+    "user_id": "USR0003",
+    "equipment_id": "EQ008",
+    "borrow_date": "2026-11-05",
+    "return_date": "2026-11-08",
+    "actual_return_date": "2026-11-08",
+    "quantity": 1,
+    "purpose": "Workshop",
+    "status": "Returned"
+  }
+]

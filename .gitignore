@@ -1,12 +1,31 @@
+# Python
 __pycache__/
 *.py[cod]
 *.pyo
-.venv/
 venv/
+.venv/
+env/
+
+# Secrets
 .env
 .env.*
+
+# Archives and temporary files
 *.zip
-.DS_Store
-.idea/
+list.txt
+*.tmp
+
+# Editor / OS
 .vscode/
-/backend/data/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Runtime data: only the four initial seed files are version-controlled
+backend/data/*.json
+!backend/data/users.json
+!backend/data/categories.json
+!backend/data/equipment.json
+!backend/data/borrowings.json
+
+/backend/test/
