@@ -14,22 +14,42 @@ os.environ.setdefault("CAMPUSEQUIP_DATA_DIR", _TEMP_DIR.name)
 os.environ.setdefault("CAMPUSEQUIP_SECRET_KEY", "test-vercel-secret")
 
 from backend.app import create_app
-from backend.config import Config, SEED_DATA_DIR
+from backend.config import FRONTEND_DIR, Config, SEED_DATA_DIR
 from backend.services.auth_service import verify_password
 
 
 class VercelConfigTests(unittest.TestCase):
     def test_vercel_json_bundles_frontend(self):
         config = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
-        function = config["functions"]["api/index.py"]
+        function = config["functions"]["app.py"]
         self.assertIn("frontend", function["includeFiles"])
 
-    def test_entrypoint_exposes_flask_app(self):
-        from api.index import app
+    def test_root_entrypoint_serves_all_app_routes(self):
+        from app import app
 
-        response = app.test_client().get("/api/health")
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.get_json()["status"], "ok")
+        client = app.test_client()
+        health = client.get("/api/health")
+        self.assertEqual(health.status_code, 200)
+        self.assertEqual(health.get_json()["status"], "ok")
+
+        for path in (
+            "/", "/login.html", "/register.html",
+            "/campus-equipment-frontend.html",
+            "/assets/css/styles.css", "/assets/js/config.js",
+        ):
+            with self.subTest(path=path):
+                response = client.get(path)
+                self.assertEqual(response.status_code, 200)
+                response.close()
+
+    def test_frontend_dir_resolves_to_repo_frontend(self):
+        self.assertEqual(FRONTEND_DIR, ROOT / "frontend")
+        self.assertTrue(FRONTEND_DIR.is_dir())
+        self.assertTrue((FRONTEND_DIR / "login.html").is_file())
+
+    def test_no_duplicate_api_entry_point(self):
+        self.assertFalse((ROOT / "api").exists())
+        self.assertFalse((ROOT / "api" / "index.py").exists())
 
     def test_no_hardcoded_localhost_outside_config(self):
         javascript = ROOT / "frontend" / "assets" / "js"
