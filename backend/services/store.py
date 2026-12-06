@@ -23,10 +23,16 @@ class JsonStore:
 
     def save(self):
         tmp = self.path.with_name(self.path.name + ".tmp")
-        with tmp.open("w", encoding="utf-8") as fh:
-            json.dump(self.data, fh, indent=2, ensure_ascii=False)
-            fh.write("\n")
-        os.replace(tmp, self.path)
+        try:
+            with tmp.open("w", encoding="utf-8") as fh:
+                json.dump(self.data, fh, indent=2, ensure_ascii=False)
+                fh.write("\n")
+            os.replace(tmp, self.path)
+        except OSError as error:
+            raise OSError(
+                f"Cannot write data to {self.path}. On Vercel the filesystem is "
+                "read-only; set CAMPUSEQUIP_DATA_DIR to a writable temporary directory."
+            ) from error
 
     def all(self):
         return list(self.data)

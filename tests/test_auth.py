@@ -116,7 +116,7 @@ class AuthApiTests(unittest.TestCase):
                      "/campus-equipment-frontend.html", "/equipment-detail.html",
                      "/borrowing-history.html", "/assets/css/styles.css",
                      "/assets/js/login.js", "/assets/js/api.js",
-                     "/assets/js/dashboard.js"):
+                     "/assets/js/config.js", "/assets/js/dashboard.js"):
             with self.subTest(path=path):
                 response = self.client.get(path)
                 self.assertEqual(response.status_code, 200)

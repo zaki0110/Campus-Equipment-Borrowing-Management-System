@@ -9,11 +9,12 @@ const Api = {
       settings.headers['Content-Type'] = 'application/json';
     }
 
+    const url = API_BASE_URL + String(path).replace(/^\/api/, '');
     let response;
     try {
-      response = await fetch(path, settings);
+      response = await fetch(url, settings);
     } catch (error) {
-      throw new Error('Cannot reach the server. Make sure the Flask backend is running.');
+      throw new Error('Cannot reach the API server. Check that the backend is available.');
     }
 
     let data;
