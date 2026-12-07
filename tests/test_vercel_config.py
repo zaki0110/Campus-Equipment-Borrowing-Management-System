@@ -6,6 +6,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from flask import Flask
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
@@ -18,13 +20,55 @@ from backend.config import FRONTEND_DIR, Config, SEED_DATA_DIR
 from backend.services.auth_service import verify_password
 
 
-class VercelConfigTests(unittest.TestCase):
-    def test_vercel_json_bundles_frontend(self):
-        config = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
-        function = config["functions"]["app.py"]
-        self.assertIn("frontend", function["includeFiles"])
+class VercelServicesTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.config = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
 
-    def test_root_entrypoint_serves_all_app_routes(self):
+    def test_services_have_expected_roots_and_entrypoint(self):
+        services = self.config["services"]
+        self.assertEqual(services["frontend"]["root"], "frontend/")
+        self.assertEqual(services["backend"]["root"], ".")
+        self.assertEqual(services["backend"]["framework"], "flask")
+        self.assertEqual(services["backend"]["entrypoint"], "app:app")
+
+    def test_api_rewrites_come_before_frontend_catch_all(self):
+        rewrites = self.config["rewrites"]
+        sources = [rule["source"] for rule in rewrites]
+        self.assertEqual(sources[:2], ["/api", "/api/(.*)"])
+        self.assertEqual(sources[-1], "/(.*)")
+        self.assertEqual(rewrites[0]["destination"], {"service": "backend"})
+        self.assertEqual(rewrites[1]["destination"], {"service": "backend"})
+        self.assertEqual(rewrites[-1]["destination"], {"service": "frontend"})
+
+    def test_frontend_service_serves_login_at_root(self):
+        frontend = self.config["services"]["frontend"]
+        self.assertIn(
+            {"source": "/", "destination": "/login.html"},
+            frontend.get("rewrites", []),
+        )
+        self.assertTrue((ROOT / "frontend" / "login.html").is_file())
+
+    def test_backend_service_bundles_seed_data(self):
+        backend = self.config["services"]["backend"]
+        function = backend["functions"]["app.py"]
+        self.assertIn("backend/data", function["includeFiles"])
+
+    def test_root_requirements_have_valid_dependency_specs(self):
+        content = (ROOT / "requirements.txt").read_text(encoding="utf-8")
+        self.assertIn("Flask>=3.0,<4", content)
+        self.assertIn("python-dotenv>=1.2.2,<2", content)
+        self.assertNotIn("python-dotenv=1.2.2", content)
+        backend_content = (ROOT / "backend" / "requirements.txt").read_text(encoding="utf-8")
+        self.assertIn("python-dotenv>=1.2.2,<2", backend_content)
+
+    def test_root_app_exports_flask_instance(self):
+        from app import app
+
+        self.assertIsInstance(app, Flask)
+        self.assertEqual(app.name, "backend.app")
+
+    def test_root_app_serves_all_required_routes(self):
         from app import app
 
         client = app.test_client()
@@ -34,22 +78,34 @@ class VercelConfigTests(unittest.TestCase):
 
         for path in (
             "/", "/login.html", "/register.html",
-            "/campus-equipment-frontend.html",
-            "/assets/css/styles.css", "/assets/js/config.js",
+            "/campus-equipment-frontend.html", "/equipment-detail.html",
+            "/borrowing-history.html", "/assets/css/styles.css",
+            "/assets/js/config.js",
         ):
             with self.subTest(path=path):
                 response = client.get(path)
                 self.assertEqual(response.status_code, 200)
                 response.close()
 
-    def test_frontend_dir_resolves_to_repo_frontend(self):
+    def test_api_routes_keep_prefix_and_require_auth(self):
+        from app import app
+
+        client = app.test_client()
+        for path in (
+            "/api/equipment", "/api/categories", "/api/borrowings",
+            "/api/dashboard/stats", "/api/users", "/api/auth/me",
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(client.get(path).status_code, 401)
+
+    def test_paths_resolve_from_repo_root(self):
         self.assertEqual(FRONTEND_DIR, ROOT / "frontend")
+        self.assertEqual(SEED_DATA_DIR, ROOT / "backend" / "data")
         self.assertTrue(FRONTEND_DIR.is_dir())
-        self.assertTrue((FRONTEND_DIR / "login.html").is_file())
+        self.assertTrue(SEED_DATA_DIR.is_dir())
 
     def test_no_duplicate_api_entry_point(self):
         self.assertFalse((ROOT / "api").exists())
-        self.assertFalse((ROOT / "api" / "index.py").exists())
 
     def test_no_hardcoded_localhost_outside_config(self):
         javascript = ROOT / "frontend" / "assets" / "js"
@@ -69,7 +125,7 @@ class VercelConfigTests(unittest.TestCase):
             source = (ROOT / "frontend" / name).read_text(encoding="utf-8")
             self.assertLess(source.index("config.js"), source.index("api.js"), name)
 
-    def test_ephemeral_bootstrap_copies_seeds_and_overrides_admin(self):
+    def test_ephemeral_bootstrap_and_admin_override(self):
         with tempfile.TemporaryDirectory() as temporary:
             target = Path(temporary)
             with patch.dict(os.environ, {"CAMPUSEQUIP_ADMIN_PASSWORD": "newadminpass"}), \

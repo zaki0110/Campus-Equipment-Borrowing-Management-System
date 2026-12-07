@@ -1,3 +1,26 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json"
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "frontend": {
+      "root": "frontend/",
+      "rewrites": [
+        { "source": "/", "destination": "/login.html" }
+      ]
+    },
+    "backend": {
+      "root": ".",
+      "framework": "flask",
+      "entrypoint": "app:app",
+      "functions": {
+        "app.py": {
+          "includeFiles": "backend/data/*.json"
+        }
+      }
+    }
+  },
+  "rewrites": [
+    { "source": "/api", "destination": { "service": "backend" } },
+    { "source": "/api/(.*)", "destination": { "service": "backend" } },
+    { "source": "/(.*)", "destination": { "service": "frontend" } }
+  ]
 }

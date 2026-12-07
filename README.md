@@ -1,47 +1,56 @@
 # CampusEquip — Campus Equipment Borrowing Management System
 
-A full-stack web application for managing campus equipment borrowing. Students can
-browse equipment, submit requests and track their history; administrators manage
-equipment, categories and users, and process the full borrowing lifecycle.
+CampusEquip lets students borrow campus equipment and gives administrators one place to manage inventory, approve requests and record returns. The frontend is plain HTML/CSS/vanilla JavaScript, the backend is a Flask REST API, and both communicate over HTTP with JSON. Data is stored in JSON files — no database is used.
 
-The frontend is plain HTML/CSS/vanilla JavaScript and the backend is a Flask REST
-API. They communicate over HTTP with JSON. Data is persisted in JSON files — no
-database is used.
+## Technology stack
 
-## Requirements
+- Frontend: HTML5, CSS3, vanilla JavaScript, Fetch API
+- Backend: Python 3.13, Flask 3.x, Werkzeug password hashing
+- Storage: JSON files (committed seed data; ephemeral `/tmp` on Vercel)
+- Hosting: Vercel Services (frontend and backend services in one project)
+- Source control: GitHub
 
-- Python 3.10+
-- Flask 3.x (Werkzeug ships with Flask and provides password hashing)
+## Project structure
 
-No frontend build step and no other dependencies are required.
+```text
+campusequip/
+├── app.py                       Root-level Flask WSGI app (entrypoint app:app)
+├── vercel.json                  Vercel Services config and public rewrites
+├── requirements.txt             Root dependency manifest for Vercel
+├── .python-version              3.13
+├── frontend/
+│   ├── login.html  register.html
+│   ├── campus-equipment-frontend.html
+│   ├── equipment-detail.html  borrowing-history.html
+│   ├── assets/css/styles.css
+│   └── assets/js/config.js      Central API base URL
+│       assets/js/api.js         Fetch wrapper (GET/POST/PUT/DELETE)
+│       assets/js/auth.js  login.js  register.js  dashboard.js
+│       assets/js/equipment-detail.js  borrowing-history.js
+├── backend/
+│   ├── app.py  config.py  requirements.txt
+│   ├── data/seed.py and the four seed JSON files
+│   ├── routes/  services/  utils/
+│   └── README.md
+├── tests/                       34 unittest cases
+├── frontend/README.md
+├── LICENSE
+└── README.md
+```
 
-## Install
+## Local installation and development
+
+Python 3.10+ is required (3.13 recommended).
 
 ```bash
 cd campusequip
 python -m pip install -r backend/requirements.txt
-```
-
-## Run
-
-From the project root:
-
-```bash
 python backend/app.py
 ```
 
-Then open <http://127.0.0.1:5000/>. Flask serves both the HTML pages and the API,
-so the frontend uses same-origin relative URLs (`/api/...`) and a signed session
-cookie. CORS is therefore not needed.
+Open <http://127.0.0.1:5000/>. Flask serves both the pages and the API. When the page is served from `localhost` or `127.0.0.1` on a port other than 3000, `frontend/assets/js/config.js` points requests at `http://127.0.0.1:5000/api`. When served from a Vercel domain (or `vercel dev` on port 3000), it uses the same-origin `/api` path. No deployed page ever calls localhost.
 
-You can also run the app as a module: `python -m backend.app`.
-
-Set `CAMPUSEQUIP_SECRET_KEY` to a real secret before any non-development use.
-`CAMPUSEQUIP_DATA_DIR` overrides where the JSON files are read from and written to.
-
-## Development accounts
-
-Seeded into `backend/data/users.json` on first run with hashed passwords:
+Development accounts seeded with `password123`:
 
 | Role | Email | Password |
 |---|---|---|
@@ -49,40 +58,50 @@ Seeded into `backend/data/users.json` on first run with hashed passwords:
 | Student | `john@university.ac.id` | `password123` |
 | Student | `sarah@university.ac.id` | `password123` |
 
-These are development-only credentials. Change them before deploying. Public
-registration always creates a `student` account; administrator accounts can only
-be created through the authenticated admin API or the seed data.
+Public registration always creates a student. Administrator accounts come from seed data or the authenticated admin API.
 
-## Pages
+Run the tests with:
 
-| Page | Purpose |
-|---|---|
-| `login.html` | Sign in; redirects to the shared dashboard, which adapts to the signed-in role |
-| `register.html` | Public student registration |
-| `campus-equipment-frontend.html` | Role-aware dashboard: catalog, filters, borrowing records, and admin management sections |
-| `equipment-detail.html` | Equipment image, category, description, availability and request button |
-| `borrowing-history.html` | Status-filterable borrowing history with request details |
+```bash
+python -m unittest discover -s tests -v
+```
 
-The dashboard renders student or administrator views from `/api/auth/me`. All
-protected pages redirect unauthenticated visitors to `login.html`, and
-administrator-only controls are backed by server-side role checks.
+## Deploy to Vercel
+
+1. Push the repository to GitHub. The repository is already connected at `https://github.com/zaki0110/Campus-Equipment-Borrowing-Management-System.git`.
+2. In Vercel, choose **Add New → Project** and import that repository. Leave the root directory as the repository root. Vercel Services is a Beta feature; enable it for the project if prompted.
+3. `vercel.json` defines two services in this single project: `frontend` with root `frontend/`, and `backend` with root `.`, framework `flask` and entrypoint `app:app`. Top-level rewrites send `/api` and `/api/*` to the backend first, then send every other path to the frontend. The frontend service rewrites `/` to `/login.html`, so the login page is shown without duplicating its markup. The backend service bundles the four seed JSON files. Flask routes keep their `/api/` prefixes because Vercel passes the original path to the service. Leave Build Command and Output Directory at their defaults.
+4. Add Environment Variables in the Vercel project settings:
+
+| Variable | Value | Purpose |
+|---|---|---|
+| `CAMPUSEQUIP_SECRET_KEY` | a long random string | Signs session cookies. **Required on Vercel**; the app refuses to start without it |
+| `CAMPUSEQUIP_ADMIN_PASSWORD` | a strong password | Replaces the seeded admin password hash on cold start |
+| `CAMPUSEQUIP_DATA_DIR` | `/tmp/campusequip-data` | Writable temporary JSON location (also the default on Vercel) |
+
+`VERCEL` and `VERCEL_ENV` are set by Vercel automatically. Do not set them yourself. The Python version comes from `.python-version` (3.13).
+
+5. Click **Deploy**. The first deployment may take a few minutes while the Python runtime is prepared.
+6. Production URL placeholder: `https://<your-project>.vercel.app`. Replace this in any report with the real URL after deployment.
+
+For a local preview that matches production, install the CLI with `npm i -g vercel`, run `vercel link`, then `vercel env pull` and `vercel dev`. On port 3000 the frontend uses same-origin `/api` requests.
 
 ## API endpoints
 
-All responses are JSON. Errors use `{"error": "..."}` with status codes 400
-(validation), 401 (unauthenticated), 403 (forbidden), 404, 405 and 409 (conflict).
+All responses are JSON. Errors use `{"error": "..."}` with 400, 401, 403, 404, 405 and 409.
 
 | Method | Endpoint | Access | Purpose |
 |---|---|---|---|
-| POST | `/api/auth/register` | Public | Register a student (role is always `student`) |
-| POST | `/api/auth/login` | Public | Verify credentials and start a session |
+| GET | `/api/health` | Public | Status and persistence mode |
+| POST | `/api/auth/register` | Public | Register a student |
+| POST | `/api/auth/login` | Public | Start a session |
 | POST | `/api/auth/logout` | Authenticated | Clear the session |
-| GET | `/api/auth/me` | Authenticated | Get the current user |
+| GET | `/api/auth/me` | Authenticated | Current user |
 | GET | `/api/users` | Admin | List users (`?search=`) |
 | GET | `/api/users/{id}` | Admin or self | Get a user |
-| POST | `/api/users` | Admin | Create a user (student or admin) |
-| PUT | `/api/users/{id}` | Admin | Update a user; password optional |
-| DELETE | `/api/users/{id}` | Admin | Delete a user (blocked if borrowings exist or it is the last admin) |
+| POST | `/api/users` | Admin | Create a user |
+| PUT | `/api/users/{id}` | Admin | Update a user |
+| DELETE | `/api/users/{id}` | Admin | Delete a user (blocked when borrowings exist or it is the last admin) |
 | GET | `/api/categories` | Authenticated | List categories |
 | GET | `/api/categories/{id}` | Authenticated | Get a category |
 | POST | `/api/categories` | Admin | Create a category |
@@ -92,87 +111,75 @@ All responses are JSON. Errors use `{"error": "..."}` with status codes 400
 | GET | `/api/equipment/{id}` | Authenticated | Get equipment |
 | POST | `/api/equipment` | Admin | Create equipment |
 | PUT | `/api/equipment/{id}` | Admin | Update equipment |
-| DELETE | `/api/equipment/{id}` | Admin | Delete equipment (blocked while a request is pending or active) |
-| GET | `/api/borrowings` | Authenticated | List own records; admins see all (`?status=`) |
-| GET | `/api/borrowings/{id}` | Owner or admin | Get a borrowing record |
-| POST | `/api/borrowings` | Authenticated | Submit a Pending request (admins may pass `user_id`) |
-| PUT | `/api/borrowings/{id}/approve` | Admin | Approve a Pending request (no stock change) |
+| DELETE | `/api/equipment/{id}` | Admin | Delete equipment (blocked while a request is active) |
+| GET | `/api/borrowings` | Authenticated | Own records; admins see all (`?status=`) |
+| GET | `/api/borrowings/{id}` | Owner or admin | Get a record |
+| POST | `/api/borrowings` | Authenticated | Submit a Pending request |
+| PUT | `/api/borrowings/{id}/approve` | Admin | Approve a Pending request |
 | PUT | `/api/borrowings/{id}/reject` | Admin | Reject a Pending request |
-| PUT | `/api/borrowings/{id}/borrow` | Admin | Hand over approved equipment (decreases stock) |
-| PUT | `/api/borrowings/{id}/return` | Admin | Record a return (increases stock, sets `actual_return_date`) |
-| DELETE | `/api/borrowings/{id}` | Owner/admin | Delete a pending request (admin may also delete inactive records) |
-| GET | `/api/dashboard/stats` | Authenticated | Computed statistics (own scope for students, all for admins) |
+| PUT | `/api/borrowings/{id}/borrow` | Admin | Hand over equipment (decreases stock) |
+| PUT | `/api/borrowings/{id}/return` | Admin | Record a return (increases stock) |
+| DELETE | `/api/borrowings/{id}` | Owner/admin | Delete a pending or inactive record |
+| GET | `/api/dashboard/stats` | Authenticated | Computed statistics, scoped by role |
 
-### Borrowing rules
+Passwords are hashed with Werkzeug scrypt and never returned. Role checks are enforced on the backend.
 
-- A request needs an existing equipment item, a positive whole-number quantity,
-  valid ISO dates with `return_date >= borrow_date`, and a purpose. It starts as
-  `Pending` and cannot exceed available stock.
-- Approval and rejection only apply to `Pending` requests. Approval does **not**
-  change equipment stock; it checks that stock is still sufficient.
-- Handover (`Borrowed`) applies to `Approved` requests and decreases
-  `available_quantity`. Rejecting never decreases stock.
-- Return applies only to `Borrowed` records, sets `actual_return_date`, raises
-  `available_quantity` back up to `quantity`, and cannot be repeated.
-- Equipment status is derived from stock: `Available` when stock exists,
-  `Borrowed` at zero stock, and `Unavailable` when an admin intentionally marks
-  it unavailable.
+## Storage limitations on Vercel — read this
 
-## Data storage
+Vercel Functions have a read-only filesystem except for temporary storage. On Vercel the app therefore:
 
-No database is used. The initial seed files live in `backend/data/`:
-`users.json`, `categories.json`, `equipment.json` and `borrowings.json`. Only
-these four seed files are version-controlled; other runtime JSON and temporary
-files under `backend/data/` are excluded by `.gitignore`. Any missing file is
-regenerated from the seed functions in `backend/data/seed.py` on startup.
-Passwords are stored only as Werkzeug scrypt hashes and are never returned by
-the API. Writes are atomic (a temporary file is written and then renamed).
+- the backend service copies the four committed seed JSON files into `/tmp/campusequip-data` on cold start,
+- keeps all mutations in that temporary directory, and
+- prints a startup warning and reports `"persistence": "ephemeral"` from `/api/health`.
 
-## Tests
+**Changes are not permanently saved on Vercel.** They are per function instance, reset on cold start, and are not shared between users or instances. The deployment is suitable for a demonstration of the workflow, not for real records. No database or external object storage has been introduced. If durable storage is required, an external object store must be approved and designed before it is added — do not assume the current deployment already has it.
 
-```bash
-cd campusequip
-python -m unittest discover -s tests -v
+Locally, files in `backend/data/` are writable and persist normally.
+
+## Deployment verification checklist
+
+Run these only after a real deployment succeeds. Replace `<url>` with the Vercel domain.
+
+1. [ ] Deployment status is **Ready** in the Vercel Deployments tab; build logs have no errors
+2. [ ] `<url>/` loads the login page
+3. [ ] `<url>/login.html` and `<url>/register.html` load
+4. [ ] `<url>/campus-equipment-frontend.html` loads after login (student and admin)
+5. [ ] `<url>/assets/css/styles.css` and `<url>/assets/js/config.js` return 200
+6. [ ] `<url>/api/health` returns `{"status":"ok",...}`
+7. [ ] `<url>/api/equipment` returns 401 when unauthenticated, 200 after login
+8. [ ] Login, registration, dashboard stats, approve/handover/return work end to end
+9. [ ] Browser DevTools Network tab shows no request to `127.0.0.1` or `localhost`
+10. [ ] Browser console has no critical errors
+11. [ ] Vercel runtime logs have no critical errors
+12. [ ] `/api/health` reports `ephemeral`, and the limitation above is understood
+
+Verification report template:
+
+```text
+Deployment URL:
+Deployment ID:
+Build status:
+Verified by:
+Date:
+Checks passed:
+Checks failed / notes:
+Screenshot: Vercel Deployments tab + deployment detail page
 ```
 
-21 tests cover registration/login/logout, authorization, all CRUD endpoints,
-search and filters, role-scoped reads, dashboard statistics, and the borrowing
-lifecycle including stock consistency and duplicate-return prevention. Tests use
-a temporary data directory so they never modify the sample data.
+### How to capture the Vercel Deployment tab screenshot
 
-## Structure
+1. Sign in at <https://vercel.com> and open the CampusEquip project.
+2. Open the **Deployments** tab and select the deployment you want to document.
+3. Keep the deployment URL, status and timestamp visible. If you need build details, open **Build Logs** and capture them in a second image.
+4. Use your OS screenshot tool (Windows: `Win + Shift + S`, Snipping Tool, or a browser screenshot extension) and save the image for the assignment submission.
 
-```
-campusequip/
-├── frontend/
-│   ├── login.html (served at /)  register.html
-│   ├── campus-equipment-frontend.html
-│   ├── equipment-detail.html  borrowing-history.html
-│   ├── assets/css/styles.css
-│   └── assets/js/{api,auth,login,register,dashboard,equipment-detail,borrowing-history}.js
-├── backend/
-│   ├── app.py  config.py  requirements.txt
-│   ├── data/{seed.py, users.json, categories.json, equipment.json, borrowings.json}
-│   ├── routes/{auth,categories,equipment,borrowings,users,dashboard}.py
-│   ├── services/{auth_service,store,catalog}.py
-│   └── utils/{decorators,responses,validation}.py
-├── tests/{test_auth.py, test_api.py}
-├── LICENSE
-└── README.md
-```
+## Unfinished features and limitations
 
-## Delivery archive
+- No password reset or email notifications.
+- No durable shared storage on Vercel, as described above.
+- No file/image upload; equipment images are paths or labels in seed data.
+- Deployment has not been verified by this repository alone — Vercel account access is required to run the checklist.
 
-`campusequip.zip` contains the deployable project. It excludes `.git/`,
-`__pycache__/`, `.venv/`, temporary files and the ZIP itself. To recreate it,
-copy the project to a staging folder without those paths and compress that
-folder as `campusequip.zip`.
+## License
 
-## Known limitations
-
-- There is no password reset; the login page links to a message asking users to
-  contact the campus administrator.
-- Equipment images are emoji strings in the sample data; the detail page also
-  renders a real image when the `image` field is a path or URL.
-- Admin-created users are assigned a password by the administrator; there is no
-  email delivery mechanism.
+MIT. See `LICENSE`.
