@@ -8,7 +8,7 @@ Flask REST API with JSON-file persistence (no database).
 - `services/` — password hashing, atomic JSON storage and catalog helpers.
 - `utils/` — validation, response helpers and auth decorators.
 - `data/seed.py` — initial sample data; the four JSON files are the live store locally.
-- `../app.py` — root-level Vercel WSGI entry point exporting `app`.
+- `app.py` — Flask WSGI app exporting `app` (Vercel entrypoint `backend.app:app`).
 
 Install with `python -m pip install -r requirements.txt` from the repository root and run locally with `python backend/app.py`.
 

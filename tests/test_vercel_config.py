@@ -28,9 +28,9 @@ class VercelServicesTests(unittest.TestCase):
     def test_services_have_expected_roots_and_entrypoint(self):
         services = self.config["services"]
         self.assertEqual(services["frontend"]["root"], "frontend/")
-        self.assertEqual(services["backend"]["root"], "backend/")
+        self.assertEqual(services["backend"]["root"], ".")
         self.assertEqual(services["backend"]["framework"], "flask")
-        self.assertEqual(services["backend"]["entrypoint"], "app:app")
+        self.assertEqual(services["backend"]["entrypoint"], "backend.app:app")
 
     def test_api_rewrites_come_before_frontend_catch_all(self):
         rewrites = self.config["rewrites"]
@@ -51,8 +51,8 @@ class VercelServicesTests(unittest.TestCase):
 
     def test_backend_service_bundles_seed_data(self):
         backend = self.config["services"]["backend"]
-        function = backend["functions"]["app.py"]
-        self.assertIn("data/*.json", function["includeFiles"])
+        function = backend["functions"]["backend/app.py"]
+        self.assertIn("backend/data/*.json", function["includeFiles"])
 
     def test_root_requirements_have_valid_dependency_specs(self):
         content = (ROOT / "requirements.txt").read_text(encoding="utf-8")

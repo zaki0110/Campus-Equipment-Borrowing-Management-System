@@ -14,7 +14,7 @@ CampusEquip lets students borrow campus equipment and gives administrators one p
 
 ```text
 campusequip/
-├── app.py                       Root-level Flask WSGI app (entrypoint app:app)
+├── backend/app.py               Flask WSGI app (entrypoint backend.app:app)
 ├── vercel.json                  Vercel Services config and public rewrites
 ├── requirements.txt             Root dependency manifest for Vercel
 ├── .python-version              3.13
@@ -70,7 +70,7 @@ python -m unittest discover -s tests -v
 
 1. Push the repository to GitHub. The repository is already connected at `https://github.com/zaki0110/Campus-Equipment-Borrowing-Management-System.git`.
 2. In Vercel, choose **Add New → Project** and import that repository. Leave the root directory as the repository root. Vercel Services is a Beta feature; enable it for the project if prompted.
-3. `vercel.json` defines two services in this single project: `frontend` with root `frontend/`, and `backend` with root `.`, framework `flask` and entrypoint `app:app`. Top-level rewrites send `/api` and `/api/*` to the backend first, then send every other path to the frontend. The frontend service rewrites `/` to `/login.html`, so the login page is shown without duplicating its markup. The backend service bundles the four seed JSON files. Flask routes keep their `/api/` prefixes because Vercel passes the original path to the service. Leave Build Command and Output Directory at their defaults.
+3. `vercel.json` defines two services in this single project: `frontend` with root `frontend/`, and `backend` with root `.`, framework `flask` and entrypoint `backend.app:app` (the `app` exported by `backend/app.py`). Top-level rewrites send `/api` and `/api/*` to the backend first, then send every other path to the frontend. The frontend service rewrites `/` to `/login.html`, so the login page is shown without duplicating its markup. The backend service bundles the four seed JSON files. Flask routes keep their `/api/` prefixes because Vercel passes the original path to the service. Leave Build Command and Output Directory at their defaults.
 4. Add Environment Variables in the Vercel project settings:
 
 | Variable | Value | Purpose |
