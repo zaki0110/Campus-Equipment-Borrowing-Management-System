@@ -28,7 +28,7 @@ class VercelServicesTests(unittest.TestCase):
     def test_services_have_expected_roots_and_entrypoint(self):
         services = self.config["services"]
         self.assertEqual(services["frontend"]["root"], "frontend/")
-        self.assertEqual(services["backend"]["root"], ".")
+        self.assertEqual(services["backend"]["root"], "backend/")
         self.assertEqual(services["backend"]["framework"], "flask")
         self.assertEqual(services["backend"]["entrypoint"], "app:app")
 
@@ -52,7 +52,7 @@ class VercelServicesTests(unittest.TestCase):
     def test_backend_service_bundles_seed_data(self):
         backend = self.config["services"]["backend"]
         function = backend["functions"]["app.py"]
-        self.assertIn("backend/data", function["includeFiles"])
+        self.assertIn("data/*.json", function["includeFiles"])
 
     def test_root_requirements_have_valid_dependency_specs(self):
         content = (ROOT / "requirements.txt").read_text(encoding="utf-8")
@@ -63,13 +63,13 @@ class VercelServicesTests(unittest.TestCase):
         self.assertIn("python-dotenv>=1.2.2,<2", backend_content)
 
     def test_root_app_exports_flask_instance(self):
-        from app import app
+        from backend.app import app
 
         self.assertIsInstance(app, Flask)
         self.assertEqual(app.name, "backend.app")
 
     def test_root_app_serves_all_required_routes(self):
-        from app import app
+        from backend.app import app
 
         client = app.test_client()
         health = client.get("/api/health")
@@ -88,7 +88,7 @@ class VercelServicesTests(unittest.TestCase):
                 response.close()
 
     def test_api_routes_keep_prefix_and_require_auth(self):
-        from app import app
+        from backend.app import app
 
         client = app.test_client()
         for path in (

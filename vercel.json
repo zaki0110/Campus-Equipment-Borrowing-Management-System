@@ -8,12 +8,12 @@
       ]
     },
     "backend": {
-      "root": ".",
+      "root": "backend/",
       "framework": "flask",
       "entrypoint": "app:app",
       "functions": {
         "app.py": {
-          "includeFiles": "backend/data/*.json"
+          "includeFiles": "data/*.json"
         }
       }
     }
