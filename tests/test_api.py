@@ -10,6 +10,7 @@ sys.path.insert(0, str(ROOT))
 _TEMP_DIR = tempfile.TemporaryDirectory()
 os.environ.setdefault("CAMPUSEQUIP_DATA_DIR", _TEMP_DIR.name)
 os.environ.setdefault("CAMPUSEQUIP_SECRET_KEY", "test-api-secret-key")
+os.environ["CAMPUSEQUIP_SEED_PASSWORD"] = "password123"
 
 from backend.app import create_app
 from backend.data.seed import (seed_borrowings, seed_categories, seed_equipment,

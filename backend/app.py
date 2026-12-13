@@ -9,7 +9,7 @@ if __package__ in (None, ""):
 
 from flask import Flask, jsonify, send_from_directory
 
-from backend.config import DEV_SECRET, FRONTEND_DIR, Config
+from backend.config import FRONTEND_DIR, USING_GENERATED_SECRET, Config
 from backend.data.seed import (seed_borrowings, seed_categories, seed_equipment,
                                seed_users)
 from backend.routes.auth import bp as auth_bp
@@ -82,10 +82,10 @@ def create_app(config_object=Config):
             file=sys.stderr,
         )
 
-    if app.config["SECRET_KEY"] == DEV_SECRET:
+    if USING_GENERATED_SECRET:
         print(
-            "Warning: using the development secret key. "
-            "Set CAMPUSEQUIP_SECRET_KEY before deploying.",
+            "Warning: using a generated secret key. Sessions will be invalidated "
+            "when the process restarts. Set CAMPUSEQUIP_SECRET_KEY to keep sessions.",
             file=sys.stderr,
         )
 
@@ -131,4 +131,9 @@ app = create_app()
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(
+        host=os.environ.get("HOST", "127.0.0.1"),
+        port=int(os.environ.get("PORT", "5000")),
+        debug=os.environ.get("FLASK_DEBUG", "false").strip().lower()
+        in {"1", "true", "yes", "on"},
+    )

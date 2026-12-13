@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 
+from backend.config import SEED_PASSWORD
 from backend.services.auth_service import hash_password
 
 
@@ -9,7 +10,7 @@ def _now():
 
 def seed_users():
     created = _now()
-    password_hash = hash_password("password123")
+    password_hash = hash_password(SEED_PASSWORD)
     return [
         {
             "user_id": "USR0001",

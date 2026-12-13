@@ -17,6 +17,7 @@ campusequip/
 ├── backend/app.py               Flask WSGI app (entrypoint backend.app:app)
 ├── vercel.json                  Vercel Services config and public rewrites
 ├── requirements.txt             Root dependency manifest for Vercel
+├── .env.example                 Template for local environment variables
 ├── .python-version              3.13
 ├── frontend/
 │   ├── login.html  register.html
@@ -44,27 +45,53 @@ Python 3.10+ is required (3.13 recommended).
 
 ```bash
 cd campusequip
-python -m pip install -r backend/requirements.txt
+python -m pip install -r requirements.txt
+cp .env.example .env
+```
+
+`requirements.txt` and `backend/requirements.txt` are identical and pin Flask 3.1.3, python-dotenv 1.2.2 and Werkzeug 3.1.8. Either manifest installs the full backend in one command.
+
+Fill in `.env` before running the app:
+
+| Variable | Local default | Purpose |
+|---|---|---|
+| `CAMPUSEQUIP_SECRET_KEY` | generated at startup | Signs session cookies. The generated key is random per process, so every session is invalidated when the app is restarted; set a stable value to keep sessions. **Required on Vercel.** |
+| `CAMPUSEQUIP_ADMIN_PASSWORD` | unset | Replaces the seeded admin hash when seed data is copied on cold start. |
+| `CAMPUSEQUIP_DATA_DIR` | `backend/data/` | Writable JSON directory; override to isolate development data. |
+| `CAMPUSEQUIP_SEED_PASSWORD` | generated at startup | Password used by `seed_users()` when a JSON store must be created from scratch. It does not change passwords of accounts already stored in `backend/data/users.json`. |
+| `HOST` | `127.0.0.1` | Bind address for `python backend/app.py`. |
+| `PORT` | `5000` | Port for `python backend/app.py`. |
+| `FLASK_DEBUG` | `false` | Set to `true`/`1` to enable Flask debug mode; keep the safe default otherwise. |
+
+`VERCEL` and `VERCEL_ENV` are set by Vercel automatically and should not be set locally.
+
+Run the backend with:
+
+```bash
 python backend/app.py
 ```
 
-Open <http://127.0.0.1:5000/>. Flask serves both the pages and the API. When the page is served from `localhost` or `127.0.0.1` on a port other than 3000, `frontend/assets/js/config.js` points requests at `http://127.0.0.1:5000/api`. When served from a Vercel domain (or `vercel dev` on port 3000), it uses the same-origin `/api` path. No deployed page ever calls localhost.
+Open <http://127.0.0.1:5000/>. Flask serves both the frontend files and the API; the frontend is plain HTML/CSS/vanilla JavaScript and needs no build step or separate server. When the page is served from `localhost` or `127.0.0.1` on a port other than 3000, `frontend/assets/js/config.js` points requests at `http://127.0.0.1:5000/api`. When served from a Vercel domain (or `vercel dev` on port 3000), it uses the same-origin `/api` path. No deployed page ever calls localhost.
 
-Development accounts seeded with `password123`:
-
-| Role | Email | Password |
-|---|---|---|
-| Admin | `admin@university.ac.id` | `password123` |
-| Student | `john@university.ac.id` | `password123` |
-| Student | `sarah@university.ac.id` | `password123` |
-
-Public registration always creates a student. Administrator accounts come from seed data or the authenticated admin API.
+The committed seed accounts are `admin@university.ac.id`, `john@university.ac.id` and `sarah@university.ac.id`. Their stored hashes correspond to the legacy public demo password; change these passwords through the authenticated admin API before using real data. `CAMPUSEQUIP_SEED_PASSWORD` applies only to stores created from scratch, for example when `CAMPUSEQUIP_DATA_DIR` points to a new directory. Public registration always creates a student; administrator accounts come from seed data or the authenticated admin API.
 
 Run the tests with:
 
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+### Development versus production
+
+| Aspect | Development | Production (Vercel) |
+|---|---|---|
+| Secret key | random per process if unset; sessions reset on restart | `CAMPUSEQUIP_SECRET_KEY` required; the app refuses to start without it |
+| Cookies | HTTPOnly, SameSite=Lax, `Secure` off | same plus `Secure` on |
+| Storage | writable `backend/data/` JSON files | ephemeral `/tmp/campusequip-data`, per function instance |
+| Admin password | seeded hash or changed via the admin API | `CAMPUSEQUIP_ADMIN_PASSWORD` overrides the seeded hash on cold start |
+| Entry point | `python backend/app.py` with `HOST`, `PORT`, `FLASK_DEBUG` | `backend.app:app` from `vercel.json` |
+
+`HOST`, `PORT`, `FLASK_DEBUG` and `CAMPUSEQUIP_SEED_PASSWORD` are development-only; Vercel imports the WSGI app directly and sets `VERCEL`/`VERCEL_ENV` itself.
 
 ## Deploy to Vercel
 
@@ -79,7 +106,7 @@ python -m unittest discover -s tests -v
 | `CAMPUSEQUIP_ADMIN_PASSWORD` | a strong password | Replaces the seeded admin password hash on cold start |
 | `CAMPUSEQUIP_DATA_DIR` | `/tmp/campusequip-data` | Writable temporary JSON location (also the default on Vercel) |
 
-`VERCEL` and `VERCEL_ENV` are set by Vercel automatically. Do not set them yourself. The Python version comes from `.python-version` (3.13).
+`VERCEL` and `VERCEL_ENV` are set by Vercel automatically. Do not set them yourself. `HOST`, `PORT`, `FLASK_DEBUG` and `CAMPUSEQUIP_SEED_PASSWORD` apply only to `python backend/app.py` and are not used by the Vercel WSGI entrypoint. The Python version comes from `.python-version` (3.13).
 
 5. Click **Deploy**. The first deployment may take a few minutes while the Python runtime is prepared.
 6. Production URL placeholder: `https://<your-project>.vercel.app`. Replace this in any report with the real URL after deployment.

@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT))
 _TEMP_DIR = tempfile.TemporaryDirectory()
 os.environ.setdefault("CAMPUSEQUIP_DATA_DIR", _TEMP_DIR.name)
 os.environ.setdefault("CAMPUSEQUIP_SECRET_KEY", "test-vercel-secret")
+os.environ["CAMPUSEQUIP_SEED_PASSWORD"] = "password123"
 
 from backend.app import create_app
 from backend.config import FRONTEND_DIR, Config, SEED_DATA_DIR
@@ -56,11 +57,12 @@ class VercelServicesTests(unittest.TestCase):
 
     def test_root_requirements_have_valid_dependency_specs(self):
         content = (ROOT / "requirements.txt").read_text(encoding="utf-8")
-        self.assertIn("Flask>=3.0,<4", content)
-        self.assertIn("python-dotenv>=1.2.2,<2", content)
-        self.assertNotIn("python-dotenv=1.2.2", content)
         backend_content = (ROOT / "backend" / "requirements.txt").read_text(encoding="utf-8")
-        self.assertIn("python-dotenv>=1.2.2,<2", backend_content)
+        for manifest in (content, backend_content):
+            self.assertIn("Flask==3.1.3", manifest)
+            self.assertIn("python-dotenv==1.2.2", manifest)
+            self.assertIn("Werkzeug==3.1.8", manifest)
+        self.assertEqual(content, backend_content)
 
     def test_root_app_exports_flask_instance(self):
         from backend.app import app

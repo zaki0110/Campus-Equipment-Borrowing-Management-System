@@ -9,4 +9,4 @@ Plain HTML, CSS and vanilla JavaScript. No build step; Flask serves these files 
 - `assets/js/api.js` — fetch wrapper for JSON requests; every caller passes paths beginning with `/api`, and the wrapper applies `API_BASE_URL`.
 - `assets/js/auth.js` — session checks, page guards and role-aware navigation.
 
-Every page loads `config.js` before `api.js`. No page hardcodes a localhost URL. Start the backend with `python backend/app.py`, then open <http://127.0.0.1:5000/>.
+Every page loads `config.js` before `api.js`. No page hardcodes a localhost URL. Start the backend with `python backend/app.py` (default `HOST=127.0.0.1`, `PORT=5000`), then open <http://127.0.0.1:5000/>. The API host selection in `config.js` is unchanged; no frontend build step or package manager is required.

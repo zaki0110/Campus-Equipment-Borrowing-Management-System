@@ -9,6 +9,7 @@ env/
 # Secrets
 .env
 .env.*
+!/.env.example
 
 # Archives and temporary files
 *.zip
@@ -26,6 +27,5 @@ backend/data/*.json
 !backend/data/users.json
 !backend/data/categories.json
 !backend/data/equipment.json
-!backend/data/borrowings.json
 
 /backend/test/

@@ -10,6 +10,7 @@ sys.path.insert(0, str(ROOT))
 _TEMP_DIR = tempfile.TemporaryDirectory()
 os.environ["CAMPUSEQUIP_DATA_DIR"] = _TEMP_DIR.name
 os.environ["CAMPUSEQUIP_SECRET_KEY"] = "test-secret-key"
+os.environ["CAMPUSEQUIP_SEED_PASSWORD"] = "password123"
 
 from backend.app import create_app, seed_users
 from backend.services.auth_service import verify_password
